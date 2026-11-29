@@ -3,8 +3,10 @@ import base64
 import json
 import os
 import re
+import sys
 import time
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 from Crypto.Cipher import AES
@@ -31,6 +33,7 @@ HOST_TRY_LIMIT = 5
 HOST_FAIL_THRESHOLD = 2
 HOST_COOLDOWN = 300
 PARSE_TIMEOUT = 5
+PARSE_CONCURRENCY = 2
 PARSE_BUDGET = 18
 PARSE_BACKOFF = 0.15
 CMS_TIMEOUT = 10
@@ -39,22 +42,24 @@ CMS_BUDGET = 16
 
 HEADERS = {'User-Agent': 'okhttp/4.12.0'}
 PARSE_HEADERS = {'User-Agent': 'okhttp/4.12.0', 'Accept-Encoding': 'identity'}
+SESSION = requests.Session()
 DEC_PREFIX = 'https://baidu.con/'
 WEB_TTL = 5
-K4_TTL = 180
+K4_TTL = 24 * 3600
 STREAM_TTL = 10
 FALLBACK_TTL = 60
 PROBE_TIMEOUT = 3
 CACHE_MAX_ENTRIES = 500
 CACHE_SAVE_INTERVAL = 10
-
-# ---- 可选：远程热修配置（留空则完全使用本地内置值）----
-#   {"parse_api": "http://fys.lyyytv.cn/api/index?appid=10001&videoUrl=",
-#    "cms_domains": ["http://cms.lyyytv.cn"],
-#    "parse_apis": ["http://fys.lyyytv.cn/api/index?appid=10001&videoUrl="],
-#    "pid_min": 1, "pid_max": 20, "web_ttl": 5, "k4_ttl": 180, "parse_timeout": 5}
 REMOTE_CONFIG_URL = ''
 REMOTE_CONFIG_TTL = 600
+REPAIR_MIN_INTERVAL = 60
+REPAIR_LOG_MAX = 20
+REPAIR_MAX_PER_SESSION = 30
+REPAIR_RETRY_BUDGET = 10   
+LOCAL_AGENT_WAKE = False   
+SELF_CHECK_INTERVAL = 1800 
+DIAG_TIMEOUT = 6
 
 PAGE_LIMIT = 20
 FILTER_NAMES = {
@@ -76,7 +81,10 @@ _home_cache = {}
 _play_cache = {}
 _last_cache_save = 0.0
 _local_index = {'exp': 0.0, 'items': []}
-
+_probe_sample = {'raw': '', 'kind': ''}
+_repair_state = {'last': 0.0, 'count': 0}
+_repair_log = []
+_last_self_check = time.time()
 def text(value):
     return '' if value is None else str(value).strip()
 
@@ -140,7 +148,6 @@ def _step_state(updates):
     except Exception:
         pass
 
-
 class EndpointHealth(object):
     def __init__(self, endpoints, fail_threshold=2, cooldown=300):
         self.threshold = fail_threshold
@@ -188,7 +195,6 @@ class EndpointHealth(object):
             lines.append('pid%-2d ok=%d fail=%d %s' % (pid, s['ok'], s['fail'], state))
         return '\n'.join(lines)
 
-    # --- 持久化：热启动不用再从 pid1 扫 ---
     def export(self):
         return dict((str(pid), {'ok': s['ok'], 'fail': s['fail']})
                     for pid, s in self._s.items())
@@ -210,6 +216,16 @@ class EndpointHealth(object):
             except (TypeError, ValueError):
                 continue
 
+    def reset(self):
+        now = time.time()
+        n = 0
+        for s in self._s.values():
+            if s['open_until'] > now or s['fail'] >= self.threshold:
+                n += 1
+            s['open_until'] = 0.0
+            s['fail'] = 0
+        return n
+
 
 class RemoteConfig(object):
     def __init__(self, url='', defaults=None, ttl=600):
@@ -227,7 +243,7 @@ class RemoteConfig(object):
             return False
         self._updated = now
         try:
-            data = requests.get(self.url, timeout=8).json()
+            data = SESSION.get(self.url, timeout=8).json()
             if isinstance(data, dict) and data:
                 merged = dict(self.defaults)
                 merged.update(data)
@@ -281,6 +297,7 @@ def _pid_pool():
 _health_web = EndpointHealth(_pid_pool(), 2, 300)
 _health_4k = EndpointHealth(_pid_pool(), 2, 300)
 
+
 class HostPool(object):
     PREFIXES = ('www', 'api', 'cms', 'fys', 'm', 'v')
 
@@ -320,6 +337,23 @@ class HostPool(object):
             if url == self._good:
                 self._good = ''
                 self._save_state()
+
+    def reset_bad(self):
+        now = time.time()
+        n = 0
+        for s in self._s.values():
+            if s['bad_until'] > now:
+                n += 1
+            s['bad_until'] = 0.0
+            s['fail'] = 0
+        return n
+
+    def forget_good(self):
+        if self._good:
+            self._good = ''
+            self._save_state()
+            return True
+        return False
 
     def good(self):
         return self._good
@@ -413,6 +447,36 @@ def _state_file_path():
         return ''
 
 
+def _fail_log_path():
+    base = _state_file_path()
+    return os.path.join(os.path.dirname(base), '.yingtan4k_errorlog.jsonl') if base else ''
+
+
+def _record_failure(where, err, extra=None, level=1):
+    path = _fail_log_path()
+    if not path:
+        return
+    try:
+        import traceback
+        rec = {
+            't': int(time.time()),
+            'level': int(level),
+            'where': text(where)[:40],
+            'msg': text(err)[:400],
+            'tb': (traceback.format_exc() or '')[-1500:] if err is not None and not isinstance(err, str) else '',
+            'ctx': extra if isinstance(extra, dict) else {},
+        }
+        try:
+            if os.path.exists(path) and os.path.getsize(path) > 300 * 1024:
+                os.replace(path, path + '.1')
+        except Exception:
+            pass
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+    except Exception:
+        pass
+
+
 _cms_hosts = HostPool('cms', CMS_DOMAINS, 'cms_domains', _state_file_path())
 _parse_hosts = HostPool('parse', PARSE_APIS, 'parse_apis', _state_file_path())
 
@@ -435,6 +499,7 @@ def _api_base(url):
     if 'videoUrl=' in url:
         return url
     return url.rstrip('/') + '/api/index?appid=10001&videoUrl='
+
 
 def _cache_file_path():
     try:
@@ -496,7 +561,6 @@ def save_play_cache(force=False):
         os.replace(tmp, path)
     except Exception:
         pass
-
     try:
         _step_state({
             'pid_web': _health_web.export(),
@@ -507,12 +571,11 @@ def save_play_cache(force=False):
 
 
 def probe_alive(url):
-
     if not is_http_url(url):
         return False
     try:
-        rsp = requests.get(url, headers=dict(PARSE_HEADERS, Range='bytes=0-1'),
-                           timeout=PROBE_TIMEOUT, allow_redirects=True, stream=True)
+        rsp = SESSION.get(url, headers=dict(PARSE_HEADERS, Range='bytes=0-1'),
+                          timeout=PROBE_TIMEOUT, allow_redirects=True, stream=True)
         code = rsp.status_code
         alive = code not in (403, 404, 405, 410)
         ctype = text(rsp.headers.get('Content-Type')).lower()
@@ -548,6 +611,25 @@ def put_cache(key, url, kind, pid=None, ttl=None):
     save_play_cache()
 
 
+def purge_cache():
+    now = time.time()
+    dead = [k for k, v in list(_play_cache.items()) if v.get('exp', 0) <= now or not v.get('url')]
+    for k in dead:
+        _play_cache.pop(k, None)
+    if dead:
+        save_play_cache(force=True)
+    return len(dead)
+
+
+def drop_cache_for(raw):
+    if not raw:
+        return False
+    item = _play_cache.pop(raw, None)
+    if item:
+        save_play_cache(force=True)
+    return bool(item)
+
+
 def get_json(url, headers=None, timeout=12, retries=CMS_RETRIES):
     headers = HEADERS if headers is None else headers
     last = ''
@@ -555,7 +637,7 @@ def get_json(url, headers=None, timeout=12, retries=CMS_RETRIES):
         if attempt:
             time.sleep(0.3 * attempt)
         try:
-            rsp = requests.get(url, headers=headers, timeout=max(2, timeout), allow_redirects=True)
+            rsp = SESSION.get(url, headers=headers, timeout=max(2, timeout), allow_redirects=True)
             if rsp.status_code >= 500:
                 last = 'HTTP %s' % rsp.status_code
                 continue
@@ -568,9 +650,7 @@ def get_json(url, headers=None, timeout=12, retries=CMS_RETRIES):
     raise Exception('影探4K：接口未返回有效 JSON（%s）' % last)
 
 
-def cms(path, params=None):
-    params = params or {}
-    query = urllib.parse.urlencode(params)
+def _cms_once(path, query):
     last = ''
     deadline = time.time() + CMS_BUDGET
     for base in _cms_hosts.candidates():
@@ -596,9 +676,231 @@ def cms(path, params=None):
             except (TypeError, ValueError):
                 ok = False
             if not ok:
-                raise Exception('影探4K：CMS 请求失败（code=%s）' % code)
+                return None, last, Exception('影探4K：CMS 请求失败（code=%s）' % code)
+        return data, '', None
+    return None, last, None
+
+
+def cms(path, params=None):
+    params = params or {}
+    query = urllib.parse.urlencode(params)
+    data, last, err = _cms_once(path, query)
+    if data is not None:
         return data
+    if err is not None:
+        raise err
+    if self_repair('CMS 全部域名失败'):
+        data, last2, err2 = _cms_once(path, query)
+        if data is not None:
+            return data
+        if err2 is not None:
+            raise err2
+        last = last2 or last
+    _escalate('cms', last, {'path': path, 'query': query})
     raise Exception('影探4K：CMS 域名全部不可用（%s）' % last)
+
+
+def _diag_cms():
+    t0 = time.time()
+    base = _cms_base((_cms_hosts.candidates(1) or [HOST])[0])
+    if not base:
+        return False, 0, '无可用候选域名'
+    try:
+        data = get_json('%s/api.php/app/nav?token=' % base, timeout=DIAG_TIMEOUT, retries=1)
+    except Exception as e:
+        return False, int((time.time() - t0) * 1000), '%s: %s' % (e.__class__.__name__, str(e)[:60])
+    if not list_of(data.get('list')):
+        return False, int((time.time() - t0) * 1000), '导航为空'
+    return True, int((time.time() - t0) * 1000), ''
+
+
+def _diag_parse():
+    sample, kind = _probe_sample.get('raw', ''), _probe_sample.get('kind', '')
+    if not sample or kind not in ('web', '4k'):
+        return False, '暂无样本（还没播放过）'
+    health = _health_4k if kind == '4k' else _health_web
+    pids = health.available()[:2]
+    for pid in pids:
+        api = (_parse_hosts.candidates(1) or [PARSE_API])[0]
+        resolved, reason, responded = parse_one(sample, pid, api)
+        if resolved:
+            return True, 'pid %d 可用' % pid
+    return False, 'pid %s 均未解出' % (pids or '无')
+
+
+def self_diagnose(deep=False):
+    report = {}
+    ok, ms, err = _diag_cms()
+    report['cms'] = {'ok': ok, 'ms': ms, 'err': err}
+    now = time.time()
+    alive = [v for v in _play_cache.values() if v.get('exp', 0) > now]
+    report['cache'] = {
+        'total': len(_play_cache),
+        'alive': len(alive),
+        'expired': len(_play_cache) - len(alive),
+        '4k': len([v for v in alive if v.get('kind') == '4k']),
+    }
+    report['pids'] = {
+        'web_ok': sum(1 for s in _health_web._s.values() if s['ok'] > 0),
+        '4k_ok': sum(1 for s in _health_4k._s.values() if s['ok'] > 0),
+        'web_cooling': len(_health_web.cooling()),
+        '4k_cooling': len(_health_4k.cooling()),
+    }
+    if deep:
+        probe_ok, probe_msg = _diag_parse()
+        report['parse'] = {'ok': probe_ok, 'msg': probe_msg}
+    return report
+
+
+def _record_repair(trigger, actions):
+    global _repair_log
+    item = {'t': time.strftime('%Y-%m-%d %H:%M:%S'), 'trigger': text(trigger),
+            'actions': list(actions)}
+    _repair_log.append(item)
+    _repair_log = _repair_log[-REPAIR_LOG_MAX:]
+    try:
+        _step_state({'repair_log': _repair_log})
+    except Exception:
+        pass
+
+
+def self_repair(trigger='auto', raw='', kind='', force=False):
+    now = time.time()
+    if not force and now - _repair_state['last'] < REPAIR_MIN_INTERVAL:
+        return False
+    if not force and _repair_state['count'] >= REPAIR_MAX_PER_SESSION:
+        return False
+    _repair_state['last'] = now
+    _repair_state['count'] += 1
+
+    actions = []
+    try:
+        n_pid = _health_web.reset() + _health_4k.reset()
+        if n_pid:
+            actions.append('解除 %d 个解析源熔断' % n_pid)
+        n_host = _cms_hosts.reset_bad() + _parse_hosts.reset_bad()
+        if n_host:
+            actions.append('撤销 %d 个域名冷却' % n_host)
+        if raw and kind:
+            if drop_cache_for(raw):
+                actions.append('清除该链路的坏缓存')
+        n_cache = purge_cache()
+        if n_cache:
+            actions.append('清理 %d 条过期缓存' % n_cache)
+        ok, ms, err = _diag_cms()
+        if ok:
+            actions.append('CMS 复查正常（%dms）' % ms)
+        else:
+            if _cms_hosts.forget_good() or _parse_hosts.forget_good():
+                actions.append('撤销域名记忆，下一轮重新轮换')
+            actions.append('CMS 复查仍失败（%s）' % (err or '未知'))
+    except Exception as e:
+        actions.append('修复过程中异常：%s' % str(e)[:60])
+
+    _record_repair(trigger, actions)
+    print('影探4K 自主修复[%s]：%s' % (trigger, '；'.join(actions) or '无可修复项'))
+    return bool(actions)
+
+
+def repair_report():
+    if not _repair_log:
+        return '暂无自主修复记录'
+    lines = ['自主修复记录（近 %d 次，累计触发 %d 次）：' % (len(_repair_log), _repair_state['count'])]
+    for item in _repair_log:
+        lines.append('  [%s] %s → %s' % (item['t'], item['trigger'], '；'.join(item['actions'])))
+    return '\n'.join(lines)
+
+
+def _note_probe_sample(raw, kind):
+    if raw and kind in ('web', '4k'):
+        _probe_sample['raw'] = raw
+        _probe_sample['kind'] = kind
+
+
+def _maybe_self_check():
+    global _last_self_check
+    now = time.time()
+    if now - _last_self_check < SELF_CHECK_INTERVAL:
+        return
+    _last_self_check = now
+    try:
+        ok, ms, err = _diag_cms()
+        if not ok:
+            self_repair('定时自检失败')
+    except Exception:
+        pass
+
+def _ack_path():
+    base = _state_file_path()
+    return os.path.join(os.path.dirname(base), '.repair_agent_ack.json') if base else ''
+
+
+def _load_ack():
+    path = _ack_path()
+    if not path or not os.path.exists(path):
+        return {}
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            data = object_of(f.read()) or {}
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _fail_fingerprint(where, msg):
+    s = re.sub(r'https?://\S+', '<url>', text(msg)[:200])
+    s = re.sub(r'\d+', '#', s)
+    return '%s|%s' % (text(where), s[:80])
+
+
+def _l1_snapshot(kind=''):
+    try:
+        return {
+            'repairs': _repair_state.get('count', 0),
+            'last_repair': int(_repair_state.get('last', 0) or 0),
+            'pid_web': _health_web.report()[:300],
+            'pid_4k': _health_4k.report()[:300],
+            'cms_hosts': _cms_hosts.report()[:300],
+            'parse_hosts': _parse_hosts.report()[:300],
+            'cached': len(_play_cache),
+            'kind': kind,
+        }
+    except Exception:
+        return {'kind': kind}
+
+
+def _escalate(where, err, extra=None, raw='', kind=''):
+    fp = _fail_fingerprint(where, str(err))
+    ack = _load_ack()
+    hit = ack.get(fp)
+    if hit:
+        print('影探4K：该故障已有修复回执（%s），不再重复升级' % (hit.get('ts') or hit.get('version') or '已修'))
+        return False
+    payload = dict(extra or {})
+    payload['level'] = 2
+    payload['fp'] = fp
+    payload['l1'] = _l1_snapshot(kind)
+    payload['raw'] = text(raw)[:300]
+    _record_failure(where, err, payload, level=2)
+    print('影探4K：已升级到第二层（外挂代理），等待模型修复 → %s' % fp[:50])
+    _maybe_wake_agent()
+    return True
+
+
+def _maybe_wake_agent():
+    if not LOCAL_AGENT_WAKE:
+        return
+    try:
+        import subprocess
+        base = _state_file_path()
+        agent = os.path.join(os.path.dirname(base), '影探4K-外挂自修代理.py')
+        if not os.path.exists(agent):
+            return
+        subprocess.Popen([sys.executable, agent, '--once'],
+                         cwd=os.path.dirname(agent),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
 
 def decode_base64(value):
     clean = re.sub(r'\s+', '', text(value))
@@ -683,7 +985,6 @@ def find_url(value):
 
 
 def resolve_parse(body):
-
     body = text(body)
     if not body:
         return ''
@@ -697,6 +998,7 @@ def resolve_parse(body):
                 candidate = found
         except Exception:
             pass
+
     candidate = candidate.strip().strip('"\'')
 
     if candidate.startswith(DEC_PREFIX):
@@ -728,15 +1030,15 @@ def resolve_parse(body):
 
     return candidate
 
-
 def parse_one(raw, pid, api=None):
+
     api = _api_base(api) if api else _api_base((_parse_hosts.candidates(1) or [PARSE_API])[0])
     if not api:
         api = PARSE_API
     timeout = _int_cfg('parse_timeout', PARSE_TIMEOUT, 2, 30)
     target = '%s%s&parsesId=%d' % (api, urllib.parse.quote(raw, safe="!'()*"), pid)
     try:
-        rsp = requests.get(target, headers=PARSE_HEADERS, timeout=timeout)
+        rsp = SESSION.get(target, headers=PARSE_HEADERS, timeout=timeout)
     except Exception as e:
         return '', '%s: %s' % (e.__class__.__name__, str(e)[:60]), False
     if rsp.status_code != 200:
@@ -753,7 +1055,7 @@ def parse_one(raw, pid, api=None):
     return '', '响应无效(%s)' % body[:60].replace('\n', ' '), True
 
 
-def resolve_cascade(raw, kind):
+def resolve_cascade(raw, kind, budget=None):
     if not raw:
         return '', []
     health = _health_4k if kind == '4k' else _health_web
@@ -761,8 +1063,7 @@ def resolve_cascade(raw, kind):
         health._slot(pid)
 
     reasons = []
-    tried = set()
-    deadline = time.time() + PARSE_BUDGET
+    deadline = time.time() + (PARSE_BUDGET if budget is None else budget)
     pid_pool = list(_pid_pool())
     api_alive = [False]
 
@@ -777,9 +1078,12 @@ def resolve_cascade(raw, kind):
         weight = 2 if reason.startswith(('HTTP 5', 'HTTP 4')) else 1
         health.fail(pid, weight)
         reasons.append('%spid%d:%s' % (tag, pid, reason))
-        if weight == 1 and PARSE_BACKOFF:
-            time.sleep(PARSE_BACKOFF)
         return ''
+
+    def _race_one(pid, api):
+        t0 = time.time()
+        resolved, reason, responded = parse_one(raw, pid, api)
+        return pid, resolved, reason, responded, time.time() - t0
 
     apis = _parse_hosts.candidates() or [PARSE_API]
     for index, api in enumerate(apis):
@@ -792,29 +1096,37 @@ def resolve_cascade(raw, kind):
         tag = '' if len(apis) == 1 else '[%s]' % (urllib.parse.urlparse(api).hostname or 'api')
         api_alive[0] = False
 
-        for pid in health.available() or pid_pool:
-            if time.time() > deadline:
-                reasons.append('预算用尽，pid 扫描中断')
-                break
-            tried.add(pid)
-            resolved = attempt(pid, api, tag)
-            if resolved:
-                _parse_hosts.ok(api)
-                return resolved, reasons
-        for pid in [p for p in health.cooling() if p not in tried]:
-            if time.time() > deadline:
-                reasons.append('预算用尽，熔断源未复测')
-                break
-            tried.add(pid)
-            resolved = attempt(pid, api, tag)
-            if resolved:
-                _parse_hosts.ok(api)
-                return resolved, reasons
+        pids = list(health.available() or pid_pool)
+        pids += [p for p in health.cooling() if p not in pids]
+        if pids:
+            workers = min(len(pids), PARSE_CONCURRENCY)
+            pool = ThreadPoolExecutor(max_workers=workers)
+            try:
+                pending = [(pid, pool.submit(_race_one, pid, api)) for pid in pids]
+                for pid, fut in pending:
+                    try:
+                        r_pid, resolved, reason, responded, latency = fut.result()
+                    except Exception as e:
+                        reasons.append('%spid%d:%s: %s' % (tag, pid, e.__class__.__name__, str(e)[:60]))
+                        continue
+                    if responded:
+                        api_alive[0] = True
+                    if resolved:
+                        health.ok(r_pid, latency)
+                        _parse_hosts.ok(api)
+                        return resolved, reasons
+                    weight = 2 if reason.startswith(('HTTP 5', 'HTTP 4')) else 1
+                    health.fail(r_pid, weight)
+                    reasons.append('%spid%d:%s' % (tag, r_pid, reason))
+            finally:
+                try:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                except TypeError:
+                    pool.shutdown(wait=False)
         if api_alive[0]:
             _parse_hosts.ok(api)
             break
         _parse_hosts.fail(api)
-        tried.clear()
 
     return '', reasons
 
@@ -838,7 +1150,6 @@ def is_4k_source(url):
     if host and _4K_HOST_RE.search(host):
         return True
     return is_media_url(url) and not is_stream_url(url)
-
 
 def single_page(items, page=1):
     lst = list_of(items)
@@ -926,9 +1237,11 @@ def search(key, pg):
         return single_page([], page)
 
     items = []
+    search_err = None
     try:
         items = _search_items(wd)
     except Exception as e:
+        search_err = e
         print('影探4K：CMS 搜索异常，转本地索引（%s）' % str(e)[:60])
 
     norm = norm_key(wd)
@@ -951,6 +1264,16 @@ def search(key, pg):
             items = [i for i in local_index() if norm in norm_key(i.get('vod_name'))]
         except Exception:
             items = []
+
+    if not items and search_err is not None:
+        if self_repair('搜索异常', force=False):
+            try:
+                items = _search_items(wd)
+                search_err = None
+            except Exception as e2:
+                search_err = e2
+        if not items and search_err is not None:
+            _escalate('search', search_err, {'key': wd, 'pg': pg}, raw=wd)
 
     items = _rank_items(_dedupe(items), norm)
     return single_page(items, page)
@@ -975,7 +1298,7 @@ def home(extend=''):
         seen_ids.add(tid)
         name = text(item['type_name'])
         if not _WORD_RE.search(name):
-            name = '分类%s' % tid
+            name = 'ID%s' % tid
         classes.append({'type_id': tid, 'type_name': name})
         ext = object_of(item.get('type_extend'))
         groups = []
@@ -1100,7 +1423,6 @@ def detail(ids):
         lst.append(vod)
     return {'list': lst}
 
-
 def play(play_id):
     original = text(play_id)
     if '$' in original:
@@ -1118,6 +1440,8 @@ def play(play_id):
             original = decrypted
 
     kind = '4k' if is_4k_source(original) else ('stream' if is_stream_url(original) else 'web')
+    _note_probe_sample(original, kind)
+    _maybe_self_check()
 
     cached_url = get_cached(original, kind)
     if cached_url:
@@ -1129,8 +1453,14 @@ def play(play_id):
 
     resolved, reasons = resolve_cascade(original, kind)
 
+    if not resolved:
+        if self_repair('解析全败(%s)' % kind, original, kind):
+            retry, more = resolve_cascade(original, kind, budget=REPAIR_RETRY_BUDGET)
+            reasons = reasons + more
+            resolved = retry
+
     if resolved:
-        ttl = _int_cfg('k4_ttl', K4_TTL, 10, 3600) if kind == '4k' else _int_cfg('web_ttl', WEB_TTL, 3, 600)
+        ttl = _int_cfg('k4_ttl', K4_TTL, 10, 86400) if kind == '4k' else _int_cfg('web_ttl', WEB_TTL, 3, 600)
         put_cache(original, resolved, kind, ttl=ttl)
         if reasons:
             print('影探4K：%s线路解析成功，跳过 %d 个失败源' % (kind, len(reasons)))
@@ -1146,13 +1476,17 @@ def play(play_id):
         return {'parse': 0, 'url': original, 'header': dict(PARSE_HEADERS)}
 
     summary = '; '.join(reasons[:8]) + (' ...共%d源' % len(reasons) if len(reasons) > 8 else '')
+    _escalate('play_%s' % kind, '全部解析源不可用（L1 已尝试 %d 次）' % _repair_state.get('count', 0), {
+        'raw': original[:300], 'reasons': reasons[:10], 'repairs': _repair_state.get('count', 0)},
+        raw=original, kind=kind)
     raise Exception('影探4K：%s线路全部解析源不可用 → %s' % (kind, summary))
 
 
 def health_report():
-    return '域名池:\n%s\n\n%s\n\npid 池:\n网页线路:\n%s\n4K线路:\n%s' % (
+    return '域名池:\n%s\n\n%s\n\npid 池:\n网页线路:\n%s\n4K线路:\n%s\n\n%s' % (
         _cms_hosts.report(), _parse_hosts.report(),
-        _health_web.report(), _health_4k.report())
+        _health_web.report(), _health_4k.report(),
+        repair_report())
 
 
 def _apply_extend(raw):
@@ -1188,6 +1522,9 @@ try:
         _state = object_of(_f.read()) or {}
     _health_web.load(_state.get('pid_web'))
     _health_4k.load(_state.get('pid_4k'))
+    log = _state.get('repair_log')
+    if isinstance(log, list):
+        _repair_log = [i for i in log if isinstance(i, dict)][-REPAIR_LOG_MAX:]
 except Exception:
     _state = {}
 
@@ -1223,6 +1560,7 @@ class Spider(Spider):
             return search(key, pg)
         except Exception as e:
             print('影探4K：搜索失败 → %s' % str(e)[:80])
+            _escalate('search', e, {'key': key, 'pg': pg})
             return single_page([], page_of(pg))
 
     def playerContent(self, flag, id, vipFlags):
@@ -1231,7 +1569,17 @@ class Spider(Spider):
     def localProxy(self, param):
         return None
 
+    def selfRepair(self, force=True):
+        self_repair('手动触发', force=bool(force))
+        return repair_report()
+
+    def diagnose(self, deep=True):
+        report = self_diagnose(deep=deep)
+        return '体检结果：%s\n\n%s' % (
+            report, health_report())
+
     def destroy(self):
         save_play_cache(force=True)
         _cms_hosts._save_state()
         _parse_hosts._save_state()
+        _step_state({'repair_log': _repair_log[-REPAIR_LOG_MAX:]})
