@@ -1,30 +1,13 @@
 # -*- coding: utf-8 -*-
-"""
-================================================================================
- 秒看 · 纯 Python Spider（CatVod / 影视仓 / TVBox / FongMi 通用）
-================================================================================
- 参考   : AppGet.js（csp_AppGet 的 drpy/cat.js 实现，832 行完整协议）
- 后端   : https://mk1080.top/api.php/getappapi.index/*
- 加密   : AES-128-CBC / PKCS7，key=iv=dataKey(16 字节)，响应 .data 为 base64
- 依赖   : 仅标准库（AES 已内联实现），requests 可选、无则回退 urllib
 
- 配置（extend，两种字段名都认）
- ----------------------------------------------------------------------------
-  {"host":"https://mk1080.top/get.txt",   // 或 "site"
-   "key":"c60d88b2eep53za8", "iv":"c60d88b2eep53za8",  // 或 dataKey/dataIv
-   "token":"<app-user-token，可选>",
-   "user":"<秒看账号>","pass":"<秒看密码>",   // 填了会自动 /appLogin 解锁 4K 线路
-   "api":"1",            // 1=getappapi.index(默认) 2=qijiappapi.index 3=appapi
-   "version":"112", "id":"<设备号>", "ua":"okhttp/3.10.0",
-   "onlyFree":0}        // 1=只保留免登录线路
-  不填任何 extend 也能跑：已内置秒看公开参数。
-================================================================================
-"""
 import json
 import time
 import uuid
 import base64
 import hashlib
+import os
+import tempfile
+import threading
 import urllib.parse
 import urllib.request
 
@@ -44,11 +27,6 @@ except Exception:
         def destroy(self): pass
         def localProxy(self, param): return None
 
-
-# =====================================================================
-#  纯标准库 AES-128-CBC / PKCS7（与 CryptoJS AES(CBC,Pkcs7) 兼容）
-#  预计算乘法表，解密 100KB 响应约零点几秒，不依赖 pycryptodome
-# =====================================================================
 def _gmul(a, b):
     p = 0
     for _ in range(8):
@@ -153,7 +131,6 @@ def _dec_block(b, rk):
 
 
 def aes_encrypt(plaintext, key, iv):
-    """返回 base64 字符串（CryptoJS .toString() 格式）。"""
     k = key.encode() if isinstance(key, str) else bytes(key)
     v = iv.encode() if isinstance(iv, str) else bytes(iv)
     if len(k) != 16 or len(v) != 16:
@@ -172,7 +149,6 @@ def aes_encrypt(plaintext, key, iv):
 
 
 def aes_decrypt(b64text, key, iv, as_bytes=False):
-    """base64 密文 -> 明文字符串（as_bytes=True 时返回 bytes）；失败返回 ''/b''。"""
     empty = b"" if as_bytes else ""
     try:
         k = key.encode() if isinstance(key, str) else bytes(key)
@@ -197,10 +173,98 @@ def aes_decrypt(b64text, key, iv, as_bytes=False):
     except Exception:
         return empty
 
+_AUTH_LOCK = threading.RLock()
+_AUTH_MEMORY = {}
+_AUTH_LOADED = False
+_AUTH_FILE = ""
+_AUTH_LAST_ATTEMPT = {}
+_AUTH_KICKS = {}
+_AUTH_CACHE_MAX = 32
 
-# =====================================================================
-#  Spider
-# =====================================================================
+
+def _auth_candidates():
+    custom = str(os.environ.get("MK_AUTH_CACHE_FILE") or "").strip()
+    if custom:
+        return [custom]
+    roots = []
+    try:
+        roots.append(os.path.dirname(os.path.abspath(__file__)))
+    except Exception:
+        pass
+    for root in (os.path.expanduser("~"), tempfile.gettempdir(), os.getcwd(), "/sdcard/Download"):
+        if root and root not in roots:
+            roots.append(root)
+    return [os.path.join(root, "mk_spider_auth_v2.json") for root in roots]
+
+
+def _auth_load():
+    global _AUTH_LOADED, _AUTH_FILE
+    if _AUTH_LOADED:
+        return
+    _AUTH_LOADED = True
+    for path in _auth_candidates():
+        try:
+            if not os.path.isfile(path):
+                continue
+            with open(path, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            if isinstance(data, dict):
+                for key, value in data.items():
+                    if isinstance(value, dict):
+                        _AUTH_MEMORY[str(key)] = value
+                _AUTH_FILE = path
+                break
+        except Exception:
+            continue
+
+
+def _auth_get(key):
+    with _AUTH_LOCK:
+        _auth_load()
+        value = _AUTH_MEMORY.get(str(key)) or {}
+        return dict(value) if isinstance(value, dict) else {}
+
+
+def _auth_save():
+    global _AUTH_FILE
+    paths = [_AUTH_FILE] if _AUTH_FILE else []
+    paths += [p for p in _auth_candidates() if p not in paths]
+    data = dict(list(_AUTH_MEMORY.items())[-_AUTH_CACHE_MAX:])
+    for path in paths:
+        if not path:
+            continue
+        tmp = path + ".tmp"
+        try:
+            parent = os.path.dirname(path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
+            try:
+                os.chmod(tmp, 0o600)
+            except Exception:
+                pass
+            os.replace(tmp, path)
+            _AUTH_FILE = path
+            return True
+        except Exception:
+            try:
+                if os.path.isfile(tmp):
+                    os.remove(tmp)
+            except Exception:
+                pass
+    return False
+
+
+def _auth_put(key, value):
+    with _AUTH_LOCK:
+        _auth_load()
+        _AUTH_MEMORY[str(key)] = dict(value)
+        while len(_AUTH_MEMORY) > _AUTH_CACHE_MAX:
+            _AUTH_MEMORY.pop(next(iter(_AUTH_MEMORY)))
+        _auth_save()
+
+
 _PREFIX_MAP = {"1": "getappapi.index", "2": "qijiappapi.index", "3": "appapi"}
 
 
@@ -209,15 +273,15 @@ class Spider(BaseSpider):
         "host": "http://mksp1080.top:1688/",
         "key": "c60d88b2eep53za8",
         "iv": "c60d88b2eep53za8",
-        "token": "",
+        "token": "b994bbec69ed37365d0bbab9b099f0253fb596d84e9e3aa81261c86141adf951",
         "api": "1",
-        "version": "112",
+        "version": "220",
         "id": "291b226282010337c9443590d6457be15",
         "ua": "okhttp/3.10.0",
         "timeout": 20,
-        "onlyFree": 0,      # 1 = 只保留免登录可播线路
-        "time": 0,          # 1 = 启用 app-api-verify-time/sign 时间戳签名
-        "init": "",         # mk1080 后端 init 版本号（留空=旧 /init；如后端改版可填 "V119" 等）
+        "onlyFree": 0,      
+        "time": 0,          
+        "init": "",       
     }
 
     def __init__(self):
@@ -235,16 +299,104 @@ class Spider(BaseSpider):
         self._filters = {}
         self._search_suffix = "searchList"
         self._extra_search_headers = {}
-        self._lines = []          # 详情线路索引，用于自动降级
+        self._lines = []          
         self._only_free = False
 
     def getName(self):
         return "秒看"
 
+    def _adopt_token(self, token):
+        token = str(token or "").strip()
+        self.token = token
+        if token:
+            self.headers["app-user-token"] = token
+        else:
+            self.headers.pop("app-user-token", None)
+
+    def _token_valid(self):
+        if not self.token:
+            return False
+        try:
+            url = "%s/%s/%s" % (self.site, self.prefix, self.init_suffix)
+            code, text = self._raw_get(url, {})
+            if code != 200:
+                return None
+            jo = json.loads(text.strip())
+            data = jo.get("data")
+            if not data or not isinstance(data, str):
+                msg = str(jo.get("msg") or "").lower()
+                if any(k in msg for k in ("无权", "登录", "token", "授权", "过期")):
+                    return False
+                return None
+            plain = aes_decrypt(data, self.key, self.iv)
+            d = json.loads(plain.strip()) if plain else {}
+            if not isinstance(d, dict) or not d:
+                return None
+            if "user_info" not in d:
+                return None
+            info = d.get("user_info")
+            if not isinstance(info, dict) or not info:
+                return False
+            server_token = str(info.get("auth_token") or "").strip()
+            return bool(server_token and server_token == self.token)
+        except Exception:
+            return None
+
+    def _save_login(self):
+        if not getattr(self, "_auth_key", ""):
+            return
+        record = {
+            "token": self.token,
+            "user": self.user,
+            "device_id": self.headers.get("app-user-device-id", ""),
+            "updated": int(time.time()),
+        }
+        if getattr(self, "_is_private", False):
+            record.update({"pwd": self.pwd, "private": 1, "fallback": 1})
+        _auth_put(self._auth_key, record)
+
+    def _accept_private(self, record):
+        self.user = str(record.get("user") or "")
+        self.pwd = str(record.get("pwd") or "")
+        self._auth_key = self._private_key
+        self._is_private = True
+        self._auth_manual = False
+        self._adopt_token(record.get("token"))
+
+    def _activate_private(self):
+        if not getattr(self, "_public_default", False) or getattr(self, "_is_private", False):
+            return False
+        if str(self.cfg.get("privateFallback", "1")).lower() in ("0", "false", "off", "no"):
+            return False
+        record = _auth_get(self._private_key)
+        if record.get("token") and record.get("user") and record.get("pwd"):
+            self._accept_private(record)
+            return True
+        got = ""
+        if record.get("user") and record.get("pwd"):
+            self.user, self.pwd = str(record["user"]), str(record["pwd"])
+            got = self._app_login(self.user, self.pwd)
+        else:
+            self.user = "mk" + uuid.uuid4().hex[:12]
+            self.pwd = uuid.uuid4().hex[:16]
+            got = self._app_register(self.user, self.pwd)
+        if not got:
+            return False
+        self._is_private = True
+        self._auth_key = self._private_key
+        self._auth_manual = False
+        self._adopt_token(got)
+        self._save_login()
+        return True
+
     # ------------------------------------------------------------ 初始化
     def init(self, extend=""):
         self.cfg = dict(self.CONFIG)
         self.token = ""
+        self.headers = {}
+        self._auth_key = ""
+        self._auth_manual = False
+        self._last_relogin = 0
         if isinstance(extend, dict):
             self.cfg.update(extend)
         elif isinstance(extend, str) and extend.strip():
@@ -256,12 +408,10 @@ class Spider(BaseSpider):
                         k, v = kv.split("=", 1)
                         self.cfg[k.strip()] = v.strip()
 
-        # 字段名兼容：TVBox 配置用 site/dataKey/dataIv，AppGet.js 用 host/key/iv
         host = str(self.cfg.get("host") or self.cfg.get("site") or "").strip()
         self.key = str(self.cfg.get("key") or self.cfg.get("dataKey") or "").strip()
         self.iv = str(self.cfg.get("iv") or self.cfg.get("dataIv") or self.key).strip()
 
-        # host 为 .txt/.json 时先取第一行 URL（与 AppGet.js 一致）
         if host.startswith("http") and (host.endswith(".txt") or host.endswith(".json")):
             try:
                 code, text = self._raw_get(host, {})
@@ -279,30 +429,31 @@ class Spider(BaseSpider):
         iv0 = str(self.cfg.get("init") or "")
         self.init_suffix = "init" + iv0 if iv0.startswith("V") else "init"
 
-        self.headers = {
-            "User-Agent": str(self.cfg.get("ua") or "okhttp/3.10.0"),
-            "app-user-device-id": str(self.cfg.get("id") or uuid.uuid4().hex),
-            "app-version-code": str(self.cfg.get("version") or "112"),
-        }
         tok = str(self.cfg.get("token") or "").strip()
-        if tok:
-            self.headers["app-user-token"] = tok
-
-        # 账号密码登录：ext 填 user/pass 可自动拿 auth_token 解锁 4K 线路；
-        # 未填任何账号且未配置 token 时，使用内置默认账号自动登录，保证 4K 开箱即播
-        # （默认账号可被 ext 里的 user/pass 覆盖；仅供无配置的开箱体验）
         self.user = str(self.cfg.get("user") or self.cfg.get("username") or "").strip()
         self.pwd = str(self.cfg.get("pass") or self.cfg.get("password") or "").strip()
-        if not self.user and not tok:
-            self.user = "123451"
-            self.pwd = "123456"
-        if self.user and self.pwd and not tok:
+        if not self.user:
+            self.user = "98654.1"
+            self.pwd = "98654.1"
+        self._public_default = self.user == "98654.1"
+        self._is_private = False
+        auth_seed = "%s|%s|%s" % (self.site, self.prefix, self.user)
+        self._auth_key = hashlib.sha256(auth_seed.encode("utf-8")).hexdigest()
+        device_id = str(self.cfg.get("id") or uuid.uuid4().hex)
+        self.headers = {
+            "User-Agent": str(self.cfg.get("ua") or "okhttp/3.10.0"),
+            "app-user-device-id": device_id,
+            "app-version-code": str(self.cfg.get("version") or "220"),
+        }
+        if tok:
+            self._auth_manual = True
+            self._adopt_token(tok)
+            if self._token_valid() is False:
+                self._refresh_login(tok)
+        elif self.user and self.pwd:
             got = self._app_login(self.user, self.pwd)
             if got:
-                self.headers["app-user-token"] = got
-                self.token = got
-            else:
-                self.token = ""
+                self._adopt_token(got)
         hd = str(self.cfg.get("head") or "").strip()
         if hd:
             for item in hd.split(","):
@@ -310,6 +461,8 @@ class Spider(BaseSpider):
                     k, v = item.split(":", 1)
                     if k.strip() and v.strip():
                         self.headers[k.strip()] = v.strip()
+        if self.token:
+            self.headers["app-user-token"] = self.token
         self._only_free = str(self.cfg.get("onlyFree") or "0") in ("1", "true", "True")
 
     # ------------------------------------------------------------ HTTP
@@ -321,6 +474,8 @@ class Spider(BaseSpider):
             h["app-api-verify-sign"] = aes_encrypt(ts, self.key, self.iv)
         if extra:
             h.update(extra)
+        if getattr(self, "token", ""):
+            h["app-user-token"] = self.token
         return h
 
     def _raw_get(self, url, headers, timeout=None):
@@ -339,8 +494,6 @@ class Spider(BaseSpider):
         return r.getcode(), r.read().decode("utf-8", "replace")
 
     def _app_login(self, user_name, password):
-        """调用 /appLogin 用账号密码换取 auth_token（用于解锁需登录 / 4K 线路）。
-        返回 token 字符串，失败返回 ''。"""
         try:
             url = "%s/%s/appLogin" % (self.site, self.prefix)
             code, text = self._raw_post(url, {"user_name": user_name, "password": password},
@@ -358,24 +511,44 @@ class Spider(BaseSpider):
         except Exception:
             return ""
 
-    def _refresh_login(self):
-        """登录态失效时刷新 token（限频 20s，避免刷登录接口被源封禁）。返回是否成功。"""
-        now = time.time()
-        if now - getattr(self, "_last_relogin", 0) < 20:
-            return False
-        self._last_relogin = now
+    def _app_register(self, user_name, password):
+        try:
+            url = "%s/%s/appRegister" % (self.site, self.prefix)
+            code, text = self._raw_post(url, {"user_name": user_name, "password": password},
+                                        {"Content-Type": "application/x-www-form-urlencoded"})
+            if code != 200:
+                return ""
+            jo = json.loads(text.strip())
+            if not jo.get("data"):
+                return ""
+            plain = aes_decrypt(jo["data"], self.key, self.iv)
+            data = json.loads(plain.strip())
+            usr = data.get("user") or {}
+            return usr.get("auth_token") or data.get("token") or data.get("app_user_token") or ""
+        except Exception:
+            return ""
+
+    def _refresh_login(self, failed_token=None):
         if not self.user or not self.pwd:
             return False
-        got = self._app_login(self.user, self.pwd)
-        if got:
-            self.token = got
-            self.headers["app-user-token"] = got
-            return True
-        return False
+        got = ""
+        for attempt in range(2):
+            got = self._app_login(self.user, self.pwd)
+            if got:
+                break
+            if attempt == 0:
+                time.sleep(0.3)
+        if not got:
+            return False
+        self._auth_manual = False
+        self._adopt_token(got)
+        if str(self.cfg.get("token") or "").strip():
+            self.cfg["token"] = got
+        return True
 
-    def _api(self, suffix, data=None, method="get", headers=None):
-        """请求一个 getappapi 端点，返回解密后的 dict；失败返回 {}。"""
+    def _api(self, suffix, data=None, method="get", headers=None, _recovered=False):
         url = "%s/%s/%s" % (self.site, self.prefix, suffix)
+        used_token = str(getattr(self, "token", "") or self.headers.get("app-user-token") or "")
         try:
             if method == "post":
                 code, text = self._raw_post(url, data or {}, headers)
@@ -384,23 +557,31 @@ class Spider(BaseSpider):
             if code != 200:
                 return {}
             jo = json.loads(text.strip())
+            msg = str(jo.get("msg") or "").lower()
+            auth_error = any(k in msg for k in ("无权", "登录", "token", "授权", "过期"))
+            if auth_error and not _recovered and self._refresh_login(used_token):
+                return self._api(suffix, data, method, headers, True)
             d = jo.get("data")
             if not d or not isinstance(d, str):
                 return {"_raw": jo}
             plain = aes_decrypt(d, self.key, self.iv)
             if not plain:
                 return {}
-            return json.loads(plain.strip())
+            out = json.loads(plain.strip())
+            if isinstance(out, dict):
+                msg = str(out.get("msg") or "").lower()
+                auth_error = any(k in msg for k in ("无权", "登录", "token", "授权", "过期"))
+                if auth_error and not _recovered and self._refresh_login(used_token):
+                    return self._api(suffix, data, method, headers, True)
+            return out
         except Exception:
             return {}
 
-    # ------------------------------------------------------------ 首页
     def homeContent(self, filter):
         d = self._api(self.init_suffix)
         if not d:
             return {"class": [], "filters": {}, "list": []}
         cfg = d.get("config") or {}
-        # 搜索后缀 / 额外头（box_config 动态密钥，本源默认无）
         bc = d.get("box_config")
         if bc:
             try:
@@ -431,7 +612,6 @@ class Spider(BaseSpider):
                                "value": [{"n": str(x), "v": str(x)} for x in (f.get("list") or [])]})
             if fl:
                 filters[tid] = fl
-        # 顶层 recommend_list 也可能是首页数据
         if not home and isinstance(d.get("recommend_list"), list):
             home = d["recommend_list"]
         self._types = classes
@@ -458,7 +638,6 @@ class Spider(BaseSpider):
             "vod_content": str(it.get("vod_blurb") or it.get("vod_content") or ""),
         }
 
-    # ------------------------------------------------------------ 列表
     def categoryContent(self, tid, pg, filter, extend):
         try:
             pg = int(pg or 1)
@@ -482,7 +661,6 @@ class Spider(BaseSpider):
         params = {"page": str(pg), "type_id": "0", "keywords": str(key)}
         d = self._api(self._search_suffix, params, "post", self._extra_search_headers or None)
         lst = d.get("search_list") or []
-        # 搜索限流：提示等待时最多重试 2 次
         tries = 0
         while not lst and tries < 2 and d.get("_raw"):
             raw = d.get("_raw") or {}
@@ -497,7 +675,6 @@ class Spider(BaseSpider):
             tries += 1
         return {"list": [self._item(x) for x in lst], "page": pg, "pagecount": 1, "total": len(lst)}
 
-    # ------------------------------------------------------------ 详情
     def detailContent(self, ids):
         if not ids:
             return {"list": []}
@@ -514,7 +691,6 @@ class Spider(BaseSpider):
             ptype = str(pi.get("player_parse_type") or "")
             ua = str(pi.get("user_agent") or "")
             hdrs = pi.get("headers") or {}
-            # 免登录判定：parse 为 http，或存在 client_parse_url
             eps = []
             for u in item.get("urls") or []:
                 url = str(u.get("url") or "")
@@ -524,7 +700,6 @@ class Spider(BaseSpider):
                 cpu = str(u.get("client_parse_url") or "")
                 tok = str(u.get("token") or "")
                 nid = str(u.get("nid") or "1")
-                # 播放 id：name$url@@parse@@token@@parse_api_url@@ua@@vod_id@@nid@@headersB64
                 hb = ""
                 if isinstance(hdrs, dict) and hdrs:
                     try:
@@ -559,13 +734,6 @@ class Spider(BaseSpider):
                     return 1
             return 0
 
-        # ── 排序核心逻辑（对齐源的数据特征，根治“点A播B / 前面全错只有神话对”）──
-        # 实测：源把【真内容】只放在「需登录」线路（4K·神话 / TX-4K / 4K·Ck …），
-        # 而【免登录】线路（4K·叁/肆/X …）vodParse 返回 cmecloud/pan.wo.cn 等被污染的假内容。
-        # 因此用【空 token】探测分类：
-        #   需登录(鉴权失败) / http 直链(真实平台) → 真内容，排最前；
-        #   免登录放行                              → 污染假片，排最后。
-        # 用户设备持有有效登录态（源 app 登录），点开默认即真内容。
 
         def _first_raw(i):
             eps = lines[i].get("eps") or []
@@ -575,11 +743,6 @@ class Spider(BaseSpider):
             return (p[0] if p else ""), (p[1] if len(p) > 1 else "")
 
         def _classify(i):
-            # 零探测分类（不消耗源每日 vodParse 配额）：
-            #   直链 / 免登录直解 / 源自带 token 的【需登录】线路 → 真内容，排最前；
-            #   其余无 token 的 32hex 解析线路 → 居中（不强行垫底，避免误伤）。
-            # 用户已确认：4K·叁/肆/X 等“那几个 4K”也是【需登录】线路，
-            #   源会给它们带 utok，配合自动登录的 app-user-token 即可解锁，并非污染假片。
             eps = lines[i].get("eps") or []
             if not eps:
                 return 0
@@ -588,19 +751,17 @@ class Spider(BaseSpider):
             parse = p[1] if len(p) > 1 else ""
             utok = p[2] if len(p) > 2 else ""
             if raw.startswith("http"):
-                return 2                       # http 直链/外部平台 → 真内容
+                return 2                       
             if lines[i].get("free"):
-                return 2                       # 免登录直解 → 真内容
+                return 2                       
             if utok:
-                return 2                       # 源自带 token 的【需登录】线路 → 真实可播
-            return 0                           # 无 token 的 32hex 解析 → 居中
+                return 2                       
+            return 0                           
 
-        # 顺序探测：沙箱/部分设备下并发 Session 不稳定，顺序更可靠（用户设备点开一部片仅跑一次）
         cls = {}
         for i in range(len(lines)):
             cls[i] = _classify(i)
 
-        # 去重：相同原始 url 的线路合并为一条（保留画质名最高者）
         seen, order = {}, []
         for i in range(len(lines)):
             raw, _ = _first_raw(i)
@@ -617,20 +778,14 @@ class Spider(BaseSpider):
             n = (name or "").lower()
             return ("4k" in n) or ("2160" in n)
 
-        # ── 4K 人工置顶规则（用户指定）──
-        #   1) 这几个 4K 钉在最最前（按指定顺序）：4K·叁 / 4K·肆 / 4K·X / 4K-Zj
-        #   2) 其余 4K 居中
-        #   3) TX-4K 放到「4K 组」倒数第二，Mg-4K 放到 TX-4K 之后（4K 组最后）
-        #   4) 非 4K 线路全部排在所有 4K 之后
         _PIN_FRONT = ["4K·叁", "4K·肆", "4K·X", "4K-Zj"]
-        _K4K_LAST = {"TX-4K"}        # 4K 组倒数第二
-        _K4K_AFTER_TX = {"Mg-4K"}    # 紧随 TX-4K 之后（4K 组最后）
+        _K4K_LAST = {"TX-4K"}        
+        _K4K_AFTER_TX = {"Mg-4K"}    
 
         def _norm(n):
             return (n or "").replace("·需登录", "")
 
         def _base(c):
-            # 真内容(2) > 未知(0) > 失败/污染(-1)
             return 0 if c == 2 else (2 if c == -1 else 1)
 
         def _key(b):
@@ -640,13 +795,13 @@ class Spider(BaseSpider):
             base = _base(c)
             if _is_4k(name):
                 if name in _PIN_FRONT:
-                    return (0, _PIN_FRONT.index(name), base, -q, b)   # 钉最前
+                    return (0, _PIN_FRONT.index(name), base, -q, b)   
                 if name in _K4K_AFTER_TX:
-                    return (1, 2, base, -q, b)                       # Mg-4K：TX-4K 之后
+                    return (1, 2, base, -q, b)                       
                 if name in _K4K_LAST:
-                    return (1, 1, base, -q, b)                       # TX-4K：倒数第二
-                return (1, 0, base, -q, b)                           # 其余 4K 居中
-            return (2, base, -q, 0, b)                               # 非 4K 全部在后
+                    return (1, 1, base, -q, b)                       
+                return (1, 0, base, -q, b)                           
+            return (2, base, -q, 0, b)                               
 
         items = []
         for key in order:
@@ -670,15 +825,12 @@ class Spider(BaseSpider):
             "vod_director": str(info.get("vod_director") or ""),
             "vod_content": str(info.get("vod_content") or info.get("vod_blurb") or ""),
             "vod_remarks": str(info.get("vod_remarks") or ""),
-            # 有登录态时不再标「·需登录」——否则部分播放器会直接禁用该线路导致点不开 4K
             "vod_play_from": "$$$".join(
                 x["show"] + ("" if (x["free"] or self.token) else "·需登录") for x in lines),
             "vod_play_url": "$$$".join("#".join(x["eps"]) for x in lines),
         }]}
 
-    # ------------------------------------------------------------ 播放
     def _parse_one(self, pid):
-        """返回 (真实地址 or '', 错误说明, 需透传给播放器的请求头)。"""
         p = pid.split("@@")
         url = p[0] if len(p) > 0 else ""
         parse = p[1] if len(p) > 1 else ""
@@ -696,11 +848,9 @@ class Spider(BaseSpider):
         if ua:
             ex["User-Agent"] = ua
 
-        # ① 直链
         if url.startswith("http") and any(x in url for x in ("m3u8", "mp4", "mkv")) and not pau:
             return url, "", ex
 
-        # ② 免登录外部解析（player_parse_type=2）
         target = cpu or (parse + url if parse.startswith("http") else "")
         if target.startswith("http"):
             if token:
@@ -720,18 +870,18 @@ class Spider(BaseSpider):
             except Exception as e:
                 return "", "外部解析失败: %s" % str(e)[:60], ex
 
-        # ③ vodParse（需 App 登录态）
         if parse:
             pp = {"parse_api": parse, "url": aes_encrypt(url, self.key, self.iv),
                   "token": token}
             try:
                 u = "%s/%s/vodParse" % (self.site, self.prefix)
+                used_token = str(self.token or self.headers.get("app-user-token") or "")
                 code, text = self._raw_post(u, pp, ex)
                 jo = json.loads(text.strip())
                 if not jo.get("data"):
                     msg = str(jo.get("msg") or "")
-                    # 登录态失效（账号被源限流/过期）→ 刷新 token 重试一次，扛住 4K 断续封禁
-                    if ("无权" in msg or "Token" in msg or "登录" in msg) and self._refresh_login():
+                    auth_error = any(k in msg.lower() for k in ("无权", "登录", "token", "授权", "过期"))
+                    if auth_error and self._refresh_login(used_token):
                         code, text = self._raw_post(u, pp, ex)
                         try:
                             jo = json.loads(text.strip())
@@ -763,7 +913,6 @@ class Spider(BaseSpider):
         if ph:
             ex = ph
 
-        # 当前线路失败 → 自动降级到其它「免登录」线路的【同一集】(按集序对齐)
         if not url and self._lines:
             cur_idx = -1
             for ln in self._lines:

@@ -1,5 +1,13 @@
 # -*- coding: utf-8 -*-
 # @tvbox-source
+# ============================================================================
+# 红果 4K 融合版（2026-11-29 合并）
+# 底座：红果.py（v5 preload 优先取流 + 六档画质 + 壳自适应 + 设备自愈）
+# 合并：酒亓版的「分季」分类与分季索引；全季连播改置顶且走 4K；
+#       多季剧其余季线路由 1080 提升为 4K（单集缺 2160 时自动落 1080）；
+#       无清晰度信息时默认档位由 1080 改为 2160。
+# 片源与接口未变：hongguoduanju.com 网页端 + fqnovel App 取流口。
+# ============================================================================
 from __future__ import annotations
 import base64
 import binascii
@@ -254,6 +262,67 @@ def _hg_valid_episode_id(value: Any) -> bool:
 # 红果每集视频模型按清晰度返回多条独立线路（360/480/540/720/1080/2160），
 # 每条带 main_url + backup_url 双 CDN 与独立加密材料。这里把清晰度作为
 # TVBox 多线路暴露；内封音/视轨在解密 _rewrite_moov 时天然全部保留。
+# ===================== 4K 输出开关（按设备能力自动判定） =====================
+# auto：探测 Android 系统 media_codecs*.xml 里是否有硬件 HEVC 解码器；
+#       有 → 输出 4K 线路；没有/读不到 → 自动从「超清(1080)」起，不输出 4K。
+# on / off：强制开或关。也可用环境变量 HG_4K=1 / HG_4K=0 覆盖（免改代码）。
+_HG_4K_POLICY = "auto"
+_HG_4K_CACHE: list[bool | None] = [None]
+_HG_4K_CODEC_DIRS = ("/vendor/etc", "/odm/etc", "/system/etc", "/system/vendor/etc")
+
+
+def _hg_hw_hevc_probe() -> bool:
+    """扫系统 codec 配置，找非软解的 video/hevc 解码器条目。"""
+    for directory in _HG_4K_CODEC_DIRS:
+        try:
+            names = os.listdir(directory)
+        except Exception:
+            continue
+        for name in names:
+            if not (name.startswith("media_codecs") and name.endswith(".xml")):
+                continue
+            path = os.path.join(directory, name)
+            try:
+                with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                    text = f.read()
+            except Exception:
+                continue
+            # AOSP 的 media_codecs.xml 用的是 <MediaCodec name= type=> 标签
+            for tag in re.findall(r"<(?:MediaCodec|decoder)\b[^>]*>", text):
+                if "video/hevc" not in tag:
+                    continue
+                m = re.search(r'name="([^"]+)"', tag)
+                codec_name = (m.group(1) if m else "").lower()
+                if not codec_name:
+                    continue
+                # 软解与 Google 参考实现一律不算
+                if ("google" in codec_name or "ffmpeg" in codec_name
+                        or "soft" in codec_name or codec_name.startswith("c2.android")
+                        or codec_name.startswith("omx.google")):
+                    continue
+                return True
+    return False
+
+
+def _hg_4k_capable() -> bool:
+    policy = str(_HG_4K_POLICY or "auto").strip().lower()
+    env = str(os.environ.get("HG_4K") or "").strip().lower()
+    if env in ("1", "on", "true", "yes"):
+        return True
+    if env in ("0", "off", "false", "no"):
+        return False
+    if policy in ("on", "1", "true", "yes"):
+        return True
+    if policy in ("off", "0", "false", "no"):
+        return False
+    if _HG_4K_CACHE[0] is None:
+        try:
+            _HG_4K_CACHE[0] = _hg_hw_hevc_probe()
+        except Exception:
+            _HG_4K_CACHE[0] = False
+    return bool(_HG_4K_CACHE[0])
+
+
 _HG_QUALITY_LINES = (
     ("2160", "4K"),
     ("1080", "超清"),
@@ -262,6 +331,8 @@ _HG_QUALITY_LINES = (
     ("480",  "流畅"),
     ("360",  "极速"),
 )
+# 融合版：默认档位 4K（取不到自动落 1080）
+_HG_DEFAULT_QUALITY = "2160"
 _QUALITY_LINE_NAME_TO_Q = {
     "4K": "2160", "4k": "2160", "2160": "2160",
     "超清": "1080", "高清": "720", "标准": "540",
@@ -8060,6 +8131,225 @@ def _hg_seasons(sid: str, sd: Mapping, budget: float = 8.0) -> list:
     return seasons
 
 
+# ===================== 分季 tab（融合自酒亓版） =====================
+# 站点把每一季做成独立 series（共用 series_group_id），分类列表不带组号，
+# 也没有「按组号列出组内各季」的接口。做法：站内搜索按「第二季…第十部」轮询，
+# 捞标题里写季号的剧 → 剥掉季号后按基名聚合 → 点进去由详情按组号补成一季一条线路。
+# 采集只跑一次（缓存 12 小时），之后翻页走本地索引，零请求。
+_SX_TID = "season"
+_SX_TIDS = ("season", "seasons", "分季", "jiseason")
+_SX_INDEX = "hg_fusion_season_index.json"
+_SX_TTL = 12 * 3600
+_SX_PAGE_SIZE = 20
+_SX_LOCK = threading.Lock()
+_SX_MEM: dict[str, tuple[float, list]] = {}
+_SX_QUERIES = [
+    "第二季", "第三季", "第四季", "第五季", "第六季",
+    "第七季", "第八季", "第九季", "第十季",
+    "第二部", "第三部", "第四部",
+]
+_SX_TITLE_RE = re.compile(r"第\s*([0-9]{1,3}|[一二三四五六七八九十]{1,3})\s*[季部]")
+
+
+def _sx_base(name: str) -> str:
+    raw = str(name or "").strip()
+    if not _SX_TITLE_RE.search(raw):
+        return ""
+    b = _SX_TITLE_RE.sub("", raw)
+    b = re.sub(r"[\s　]+", "", b).strip("：:·-—_、,，.。!！?？()（）[]【】")
+    return b if len(b) >= 2 else ""
+
+
+def _sx_path() -> str:
+    try:
+        return os.path.join(tempfile.gettempdir(), _SX_INDEX)
+    except Exception:
+        return ""
+
+
+def _sx_load() -> dict:
+    path = _sx_path()
+    if not path:
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _sx_save(items: list) -> None:
+    path = _sx_path()
+    if not path:
+        return
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"ts": time.time(), "items": items}, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def _sx_merge(groups: dict, rows) -> None:
+    if not isinstance(rows, list):
+        return
+    for x in rows:
+        if not isinstance(x, dict):
+            continue
+        vd = x.get("video_data") if isinstance(x.get("video_data"), dict) else x
+        sid = str(vd.get("series_id") or x.get("series_id") or "")
+        name = str(x.get("name") or vd.get("series_title") or vd.get("series_name")
+                   or x.get("series_name") or "")
+        if not sid.isdigit() or not name:
+            continue
+        m = _SX_TITLE_RE.search(name)
+        if not m:
+            continue
+        no = _hg_num(m.group(1))
+        if no < 1 or no > 999:
+            continue
+        base = _sx_base(name)
+        if not base:
+            continue
+        g = groups.setdefault(base, {})
+        if str(no) in g:
+            continue
+        try:
+            cnt = int(vd.get("episode_cnt") or x.get("episode_cnt") or 0)
+        except Exception:
+            cnt = 0
+        g[str(no)] = {
+            "sid": sid,
+            "name": name,
+            "pic": str(vd.get("series_cover") or x.get("series_cover") or ""),
+            "cnt": cnt,
+        }
+
+
+def _sx_pack(groups: dict) -> list:
+    out = []
+    for base, seasons in (groups or {}).items():
+        if not isinstance(seasons, dict) or not seasons:
+            continue
+        nos = sorted(int(k) for k in seasons.keys() if str(k).isdigit())
+        if not nos or max(nos) < 2:
+            continue
+        out.append({"base": base, "seasons": {str(n): seasons[str(n)] for n in nos}})
+    out.sort(key=lambda it: (-len(it["seasons"]), -max(int(k) for k in it["seasons"]), it["base"]))
+    return out[:120]
+
+
+def _sx_collect() -> list:
+    groups: dict = {}
+    sess = requests.Session()
+    sess.trust_env = False
+    sess.headers.update({"User-Agent": UA, "Referer": SITE + "/",
+                         "Accept": "application/json, text/plain, */*"})
+
+    def _one(kw):
+        try:
+            r = sess.get(SITE + "/api/search/result",
+                         params={"aid": "8662", "query": kw, "page": "1"},
+                         timeout=6)
+            if r.status_code != 200:
+                return []
+            d = r.json()
+            return (d.get("searchList") or []) if isinstance(d, dict) else []
+        except Exception:
+            return []
+
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            for rows in pool.map(_one, _SX_QUERIES):
+                _sx_merge(groups, rows)
+    except Exception:
+        pass
+    if not groups:
+        # 搜索全挂时退一步扫两页官方分类，按标题兜一层，至少不报错
+        for _pg in (1, 2):
+            try:
+                _sx_merge(groups, (_category_loader(_pg, {}) or {}).get("recommendList") or [])
+            except Exception:
+                pass
+    return _sx_pack(groups)
+
+
+def _sx_union(old: list, new: list) -> list:
+    merged: dict = {}
+    for it in (old or []) + (new or []):
+        if not isinstance(it, dict):
+            continue
+        base = str(it.get("base") or "")
+        seasons = it.get("seasons")
+        if not base or not isinstance(seasons, dict):
+            continue
+        cur = merged.setdefault(base, {})
+        for k, v in seasons.items():
+            if isinstance(v, dict):
+                cur[str(k)] = v
+    return _sx_pack(merged)
+
+
+def _sx_items() -> list:
+    now = time.time()
+    with _SX_LOCK:
+        hit = _SX_MEM.get("tab")
+        if hit and now - hit[0] < 300:
+            return hit[1]
+    data = _sx_load()
+    items = data.get("items") if isinstance(data.get("items"), list) else []
+    try:
+        ts = float(data.get("ts") or 0)
+    except Exception:
+        ts = 0.0
+    if not items or now - ts > _SX_TTL:
+        got = _sx_collect()
+        if got:
+            items = _sx_union(items, got)
+            _sx_save(items)
+    with _SX_LOCK:
+        _SX_MEM["tab"] = (time.time(), items)
+    return items
+
+
+def _sx_page(page) -> dict:
+    try:
+        page = max(1, int(page or 1))
+    except (TypeError, ValueError):
+        page = 1
+    items = _sx_items()
+    size = _SX_PAGE_SIZE
+    total = len(items)
+    out = []
+    for it in items[(page - 1) * size: page * size]:
+        seasons = it.get("seasons") or {}
+        nos = sorted(int(k) for k in seasons.keys() if str(k).isdigit())
+        if not nos:
+            continue
+        head = seasons.get(str(nos[0])) or {}
+        sid = str(head.get("sid") or "")
+        if not sid.isdigit():
+            continue
+        if len(nos) <= 3:
+            label = "、".join("第%s季" % _hg_cn(n) for n in nos)
+        else:
+            label = "已识别 %d 季" % len(nos)
+        out.append({
+            "vod_id": sid,
+            "vod_name": str(it.get("base") or head.get("name") or ""),
+            "vod_pic": str(head.get("pic") or ""),
+            "vod_remarks": label,
+            "vod_content": "按标题识别到%s；点开详情会按组号把同一部的其它季补成一季一条线路。" % label,
+        })
+    return {
+        "page": page,
+        "pagecount": max(1, (total + size - 1) // size),
+        "limit": len(out),
+        "total": total,
+        "list": out,
+    }
+
+
 class Spider(_BaseSpider):
     def __init__(self):
         # 设备凭证走本地持久化: 首次生成后落盘复用, 不再每次随机更换
@@ -8118,6 +8408,7 @@ class Spider(_BaseSpider):
             {"type_id": "all", "type_name": "真人短剧"},
             {"type_id": "comic", "type_name": "漫剧"},
             {"type_id": "ai_comic", "type_name": "AI剧"},
+            {"type_id": _SX_TID, "type_name": "分季"},
         ]
         # 首页列表 + 三套筛选表同一个线程池并发拉取; 命中磁盘缓存时直接返回, 启动不再等网络。
         results = {}
@@ -8136,6 +8427,8 @@ class Spider(_BaseSpider):
         filter_dict = {}
         for c in class_list:
             tid = c["type_id"]
+            if tid == _SX_TID:
+                continue
             if tid == "rank":
                 filter_dict[tid] = [_filter_group(
                     "rank", "榜单",
@@ -8174,6 +8467,8 @@ class Spider(_BaseSpider):
         sel = ""
         if isinstance(extend, dict):
             sel = str(extend.get("cat") or "").strip()
+        if str(tid or "").strip().lower() in _SX_TIDS:
+            return _sx_page(page)
         if tid == "rank":
             # 榜单: 空页(含被 CDN 空壳挡掉的末页)时 pagecount 收敛为当前页, 防止播放器空转翻页
             rk = ""
@@ -8286,12 +8581,34 @@ class Spider(_BaseSpider):
                 detail_name = base_title + "（合集）"
                 detail_remarks = "%d季合集" % len(groups)
             # groups 已按季号升序构建，反转后为 8、7、6…1，不再当前季插队。
+            # 融合版排序：全季连播(4K)置顶 → 当前季六档(4K 起) → 其余季各一条 4K。
             ordered = list(reversed(groups))
+            _has_4k = _hg_4k_capable()
+            _tiers = _HG_QUALITY_LINES if _has_4k else _HG_QUALITY_LINES[1:]
+            _one_tier = _HG_QUALITY_LINES[0] if _has_4k else _HG_QUALITY_LINES[1]
+            # 当前季排第二条（全季连播之后），其余季按季号倒序跟在后面
+            _cur_first = [g for g in ordered if g[0] == cur] + [g for g in ordered if g[0] != cur]
+            _4K = _one_tier
+            all_eps = []
+            seen_all = set()
+            for _gid, label, season_title, evids in groups:
+                display_title = season_title or label
+                for i, v in enumerate(evids):
+                    if v in seen_all:
+                        continue
+                    seen_all.add(v)
+                    all_eps.append(("%s 第%d集" % (display_title, i + 1), v))
             if _hg_is_peekpro():
-                # 当前季六档画质，其余季与全季连播保留 1080，避免所有线路都变成 4K。
-                for _gid, label, season_title, evids in ordered:
+                # 全季连播放最前，整条 4K；单集缺 2160 时取流层自动落 1080。
+                if len(groups) > 1 and all_eps:
+                    q, line_name = _4K
+                    play_from.append("全季连播·%s" % line_name)
+                    play_url.append("#".join(
+                        "%s$%s%s:%s" % (nm, EPISODE_PREFIX, q, v) for nm, v in all_eps
+                    ))
+                for _gid, label, season_title, evids in _cur_first:
                     is_cur = _gid == cur
-                    lines = _HG_QUALITY_LINES if is_cur else _HG_QUALITY_LINES[1:2]
+                    lines = _tiers if is_cur else [_4K]
                     display_title = season_title or label
                     for q, line_name in lines:
                         play_from.append("%s·%s" % (label, line_name))
@@ -8300,33 +8617,22 @@ class Spider(_BaseSpider):
                             "%s 第%d集$%s%s:%s" % (display_title, i + 1, EPISODE_PREFIX, q, v)
                             for i, v in enumerate(evids)
                         ))
-                if len(groups) > 1:
-                    all_eps = []
-                    seen_all = set()
-                    for _gid, label, season_title, evids in groups:
-                        display_title = season_title or label
-                        for i, v in enumerate(evids):
-                            if v in seen_all:
-                                continue
-                            seen_all.add(v)
-                            all_eps.append(("%s 第%d集" % (display_title, i + 1), v))
-                    q, line_name = _HG_QUALITY_LINES[1]
-                    play_from.append("全季连播·%s" % line_name)
-                    play_url.append("#".join(
-                        "%s$%s%s:%s" % (nm, EPISODE_PREFIX, q, v) for nm, v in all_eps
-                    ))
             else:
-                # TVBox / 影视仓 / OK影视(FongMi): 每季一条 1080 线路，
-                # 剧集只写「集号$vid」，控制多季详情的传输体积。
-                line_name = _HG_QUALITY_LINES[1][1]
-                for _gid, label, season_title, evids in ordered:
-                    play_from.append("%s·%s" % (label, line_name))
+                # TVBox / 影视仓 / OK影视(FongMi)：全季连播(4K)置顶 + 每季一条 4K，
+                # 剧集只写「集号$vid」，清晰度靠线路名(4K)判定，控制多季详情的传输体积。
+                if len(groups) > 1 and all_eps:
+                    play_from.append("全季连播·%s" % _4K[1])
+                    play_url.append("#".join(
+                        "%d$%s" % (i + 1, v) for i, (nm, v) in enumerate(all_eps)
+                    ))
+                for _gid, label, season_title, evids in _cur_first:
+                    play_from.append("%s·%s" % (label, _4K[1]))
                     play_url.append("#".join(
                         "%d$%s" % (i + 1, v) for i, v in enumerate(evids)
                     ))
         if not play_from:
-            # 单季: 沿用六档画质线路, 原样不动
-            for q, line_name in _HG_QUALITY_LINES:
+            # 单季: 六档画质线路；设备不支持 4K 时自动从超清起
+            for q, line_name in (_HG_QUALITY_LINES if _hg_4k_capable() else _HG_QUALITY_LINES[1:]):
                 eps = "#".join(
                     "第%d集%s%s%s%s" % (i + 1, "$", EPISODE_PREFIX, q + ":", str(v))
                     for i, v in enumerate(vids)
@@ -8373,13 +8679,17 @@ class Spider(_BaseSpider):
         # 从线路名（flag，如“超清/高清”）与集 token 双路解析清晰度。
         # token 已是 'hg-episode-v1:<q>:<vid>'，flag 用于旧壳只传线路名时兜底。
         token_q, vid = _split_episode_token(id)
-        line_q = "1080"
+        # 融合版默认档位改 4K：线路名/集 token 都没带清晰度时才走这里；
+        # 4K 取不到由 _select_quality 自动落 1080，不会报错。
+        line_q = _HG_DEFAULT_QUALITY
         for name_key, candidate_q in _QUALITY_LINE_NAME_TO_Q.items():
             if name_key in str(flag or ""):
                 line_q = candidate_q
                 break
-        q = line_q if token_q == "1080" and str(flag) else token_q
-        q = q if q in _QUALITY_LINE_NAME_TO_Q else "1080"
+        q = line_q if token_q == _HG_DEFAULT_QUALITY and str(flag) else token_q
+        q = q if q in _QUALITY_LINE_NAME_TO_Q else _HG_DEFAULT_QUALITY
+        if q == "2160" and not _hg_4k_capable():
+            q = "1080"
         if not _hg_valid_episode_id(vid):
             return {
                 "parse": 1,

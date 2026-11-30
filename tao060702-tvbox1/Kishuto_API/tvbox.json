@@ -1,7 +1,7 @@
 {
   "spider": "https://gh-proxy.org/https://raw.githubusercontent.com/tao200672/API/main/Kishuto_API/spider-tbox-20261123.jar;md5;0849170e6cb02b6096dd2bf3d736677b",
-  "logo": "https://gh-proxy.org/https://raw.githubusercontent.com/tao200672/API/main/Kishuto_API/icon.gif",
-  "icon": "https://gh-proxy.org/https://raw.githubusercontent.com/tao200672/API/main/Kishuto_API/icon.gif",
+  "logo": "https://gh-proxy.org/https://raw.githubusercontent.com/tao200672/API/main/icons/kishuto-live.gif",
+  "icon": "https://gh-proxy.org/https://raw.githubusercontent.com/tao200672/API/main/icons/kishuto-live.gif",
   "sites": [
     {
       "key": "豆瓣",
