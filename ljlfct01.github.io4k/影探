@@ -3,16 +3,17 @@
   "logo": "https://file.icve.com.cn/file_doc/945/35/EC508FBD046D33EC4832BB76B63B6C94.gif",
   "wallpaper": "http://127.0.0.1:9978/proxy?do=AowuWapper&mode=2",
   "sites": [
-        {
-            "key": "影影视",
-            "name": "影视",
-            "type": 3,
-            "api": "https://pan.szfx.top/down.php/c619dce167d33afff14c603651e8a0b9.py",    #https://fastlink.cokey.xyz/f/PkWZt1/影探.py
-            "timeout": 10,
-            "searchable": 1,
-            "quickSearch": 0,
-            "changeable": 0
-        },
+    {
+      "key": "影坛4",
+      "name": "影探 自愈版| 4K 2号线",
+      "type": 3,
+      "api": "http://191.40.47.125:5656/py/影探4K_自愈版_v2.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
          {
             "key": "影探影视",
             "name": "影探",
@@ -447,64 +448,9 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
-    }, 
+    }
 
-      {
-      "key": "蜡笔",
-      "name": "📢🌈蜡笔4K",
-      "type": 3,
-      "api": "csp_ZC4K",
-      "jar": "http://140.210.14.201:666/ZC4K.jar",
-      "ext": "YUhSMGNEb3ZMekUxTmk0eU16TXVNakk0TGpJek16b3hPREE0TWk5aGNHa3ZZWEJwTG5Cb2NEOXphWFJsUFd4aFlta2pJeU5zWVdKcA=="
- },
-      {
-      "key": "玩偶",
-      "name": "📢🌈玩偶4K",
-      "type": 3,
-      "api": "csp_ZC4K",
-      "jar": "http://140.210.14.201:666/ZC4K.jar",
-      "ext": "YUhSMGNEb3ZMekUxTmk0eU16TXVNakk0TGpJek16b3hPREE0TWk5aGNHa3ZZWEJwTG5Cb2NEOXphWFJsUFhkdloyY2pJeU4zYjJkbg=="
- },
-      {
-      "key": "木偶",
-      "name": "📢🌈木偶4K",
-      "type": 3,
-      "api": "csp_ZC4K",
-      "jar": "http://140.210.14.201:666/ZC4K.jar",
-      "ext": "YUhSMGNEb3ZMekUxTmk0eU16TXVNakk0TGpJek16b3hPREE0TWk5aGNHa3ZZWEJwTG5Cb2NEOXphWFJsUFcxdloyY2pJeU50YjJkbg=="
- },
-      {
-      "key": "至臻",
-      "name": "📢🌈至臻4K",
-      "type": 3,
-      "api": "csp_ZC4K",
-      "jar": "http://140.210.14.201:666/ZC4K.jar",
-      "ext": "YUhSMGNEb3ZMekUxTmk0eU16TXVNakk0TGpJek16b3hPREE0TWk5aGNHa3ZZWEJwTG5Cb2NEOXphWFJsUFhwb2FYcG9aVzRqSXlONmFHbDZhR1Z1"
- },
-      {
-      "key": "虎斑",
-      "name": "📢🌈虎斑4K",
-      "type": 3,
-      "api": "csp_ZC4K",
-      "jar": "http://140.210.14.201:666/ZC4K.jar",
-      "ext": "YUhSMGNEb3ZMekUxTmk0eU16TXVNakk0TGpJek16b3hPREE0TWk5aGNHa3ZZWEJwTG5Cb2NEOXphWFJsUFdoMVltRnVJeU1qYUhWaVlXND0="
- },
-      {
-      "key": "剧社",
-      "name": "📢🌈剧社4K",
-      "type": 3,
-      "api": "csp_ZC4K",
-      "jar": "http://140.210.14.201:666/ZC4K.jar",
-      "ext": "YUhSMGNEb3ZMekUxTmk0eU16TXVNakk0TGpJek16b3hPREE0TWk5aGNHa3ZZWEJwTG5Cb2NEOXphWFJsUFhOMFlYSXlJeU1qYzNSaGNqST0="
- },
-      {
-      "key": "欧歌",
-      "name": "📢🌈欧歌4K",
-      "type": 3,
-      "api": "csp_ZC4K",
-      "jar": "http://140.210.14.201:666/ZC4K.jar",
-      "ext": "YUhSMGNEb3ZMekUxTmk0eU16TXVNakk0TGpJek16b3hPREE0TWk5aGNHa3ZZWEJwTG5Cb2NEOXphWFJsUFc5MVoyVWpJeU52ZFdkbA=="
- }
+
 
   ],
   "lives": [

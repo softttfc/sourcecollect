@@ -1,6 +1,6 @@
 {
   /*-----------------------JAR包接口&壁纸接口(可替换)-----------------------*/
-  "spider": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/JAR/MS.jar;md5;98736d1596db04ff58b0a2905116c8ae",
+    "spider": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/JAR/MS.jar;md5;98736d1596db04ff58b0a2905116c8ae",
   "wallpaper": "http://127.0.0.1:9978/proxy?do=wallpaper",
   "logo": "https://pic7.fukit.cn/autoupload/gE6Y0Af2tjXBCNig6CtNDI12_FRYNb81z6UPhMWD8iI/20251224/dJkT/1080X1080/logo.jpg/webp",
   "danmaku": "http://127.0.0.1:9978/proxy?do=danmaku&name={name}&episode={episode}",
@@ -47,7 +47,7 @@
     "type": 3,
     "api": "csp_Bdjmcc",
     "indexs": 0
-},
+},  
 {
     "key": "csp_农民",
     "name": "🌾┃影視┃农民",
@@ -281,8 +281,9 @@
     "key": "csp_Kugouyy",
     "name": "🎸┃酷狗┃音乐",
     "type":3,
-    "api":"https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YY/酷狗.js",
-    "changeable":0
+    "api": "csp_Kugou",
+    "ext": {
+    "classes": [{"type_name": "酷狗","type_id": "Kugou"}]}
 },
 {
     "key": "csp_kwms",
@@ -369,30 +370,6 @@
     "type": 3,
     "api": "csp_Sports88",
     "indexs" : 0
-},
-{
-    "key": "dr_txvm",
-    "name": "🆚┃腾讯┃RTV",
-    "type": 3,
-    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/QQtv.js"
-},
-{
-    "key": "dr_iqiyi",
-    "name": "🆚┃奇艺┃RTV",
-    "type": 3,
-    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/AQItv.js"
-},
-{
-    "key": "dr_MGtv",
-    "name": "🆚┃芒果┃RTV",
-    "type": 3,
-    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/MGtv.js"
-},
-{
-    "key": "dr_360",
-    "name": "🆚┃叁陆┃RTV",
-    "type": 3,
-    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/360.js"
 },
 {
     "key": "liuliys",

@@ -5,7 +5,7 @@
   "sites": [
         {
              "key": "小白弹幕",
-             "name": "豆瓣｜弹幕",
+             "name": "豆瓣导航",
              "type": 3,
              "api": "csp_SecureDanmu", 
              "searchable": 1, 
@@ -35,10 +35,7 @@
             "filterable": 1,
             "changeable": 1,
              "ext": {
-                "mode": "",
-                "uc_cookie": "",
-                "quark_cookie": "",
-                "fast": "1"
+                "mode": ""
              }
         },
         {
@@ -93,7 +90,7 @@
              "key": "yunzhenxiang_py",
              "name": "云帧享视频",
              "type": 3,
-             "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/yunzhenxiang.py"
+             "api": "https://fastlink.cokey.xyz/f/ALk8fm/yunzhenxiang.py"
         },
         {
              "key": "ddcj_cms",
@@ -234,7 +231,7 @@
              "key": "juese_py",
              "name": "绝色🔞禁",
              "type": 3,
-             "api": "https://gh-proxy.org/github.com/ssm123-coder/a/raw/main/py/juese.py",
+             "api": "https://fastlink.cokey.xyz/f/BL7Wse/juese.py",
              "searchable": 1,
              "changeable": 1
         },
@@ -262,9 +259,16 @@
              "ua": "okhttp/3.15"
         },
         {
-             "name": "完盒源",
-             "type": 0,
-             "url": "https://app.tgyes.eu.org/111.txt?token=tvbox2026"
+            "name": "蝴蝶源",
+            "type": 0,
+            "url": "https://lytvs.top/py/alive.m3u",
+            "ua": "okhttp/5.3.2"
+        },
+        {
+            "name": "岗奥台",
+            "type": 0,
+            "url": "https://hrtv.118138.xyz/tv_proxy.m3u",
+            "ua": "okhttp/5.3.2"
         }
   ],
   "parses": [
@@ -277,6 +281,11 @@
             "name": "备用",
             "type": 1,
             "url": "http://jiexi.fc8001.top/leZNmbHdSceTrNsR.php?url="
+        },
+        {
+            "name": "富盈",
+            "type": 1,
+            "url": "https://jx4k.fuyingapi.top/api/?key=f9ecd007748997c6a81a83c425e9448a&url="
         },
         {
              "name": "牛马",
@@ -292,41 +301,6 @@
              "name": "夏夜",
              "type": 1,
              "url": "https://183933.xyz/xiaye.php?url="
-        },
-        {
-             "name": "备一",
-             "type": 1,
-             "url": "https://jx.bhs6.com/api/?key=3b0f9783d81fb21a99db6bf161fac26d&url="
-        },
-        {
-             "name": "备二",
-             "type": 1,
-             "url": "https://jxjson.icu/neibu.php?url="
-        },
-        {
-             "name": "备三",
-             "type": 1,
-             "url": "https://jk.123zy.cool/jx/jx.php?url="
-        },
-        {
-             "name": "备四",
-             "type": 1,
-             "url": "https://zy.qiaoji8.com/gouzi.php?url="
-        },
-        {
-             "name": "备五",
-             "type": 1,
-             "url": "http://110.40.85.39:81/jxxx/api.php?url="
-        },
-        {
-             "name": "备六",
-             "type": 1,
-             "url": "http://1.94.221.189:88/algorithm.php?url="
-        },
-        {
-             "name": "备七",
-             "type": 1,
-             "url": "http://jiexi.52ppx.top/lxjson.php?url="
         }
   ]
 }
