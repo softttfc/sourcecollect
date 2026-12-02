@@ -20,8 +20,8 @@ UA = "okhttp/4.12.0"
 CHAIN_API = "http://jwh.lcytv.cn/api/index?parsesId=6&appid=10001&videoUrl="
 PARSE_API = "http://jwh.lcytv.cn/api/index?parsesId=5&appid=10001&videoUrl="
 
-# CHAIN_API = "http://fys.lyyytv.cn/api/index?parsesId=6&appid=10001&videoUrl="
-# PARSE_API = "http://fys.lyyytv.cn/api/index?parsesId=5&appid=10001&videoUrl="
+# CHAIN_API = "http://fys.lyyytv.cn/api/index?parsesId=16&appid=10001&videoUrl="
+# PARSE_API = "http://fys.lyyytv.cn/api/index?parsesId=13&appid=10001&videoUrl="
 
 # PARSE_API = 'http://4kzj.lyyytv.cn/api/index?appid=10001&videoUrl='
 # PARSE_ID_WEB = 1

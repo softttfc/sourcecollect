@@ -80,6 +80,36 @@ TV_UA = ("Mozilla/5.0 (Linux; U; Android 12; zh-cn; V2238A Build/V417IR) "
 DART_UA = "Dart/2.19(dart:io)"
 WOGG_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKlt/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
 
+
+# ===== 剧名清洗：去掉 emoji / 年份 / 集数状态 / 清晰度标签，只留影视名 =====
+_EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]+")
+_BRACKET_RE = re.compile(r"[【\[〖][^】\]〗]{0,24}[】\]〗]|[（(][^）)]{0,16}[）)]")
+_STATUS_RE = re.compile(r"\s*更(?:新)?(?:至)?\s*\d+\s*(?:集|话|期)?")
+_TAG_RE = re.compile(r"4K|8K|2160P|1080P|杜比视界", re.I)          # 清晰度标签：无条件删
+_TAG2_RE = re.compile(
+    r"(?:(?<=[\s\d])|^)(?:HDR|国语|粤语|双语|中字|高清|蓝光|全集|完结|已完结|抢先版|TC|HD)"
+    r"(?=$|[\s·\-—_|/])", re.I)
+
+
+def clean_title(s):
+    if not s:
+        return ""
+    s = str(s).replace("\u00a0", " ")
+    s = _EMOJI_RE.sub("", s)
+    s = re.sub(r"[（(]\s*(?:19|20)\d{2}\s*[)）]", "", s)      # 先干单独年份括号
+    s = _BRACKET_RE.sub("", s)                                # 再干【25集完结】（更192）
+    s = _STATUS_RE.sub("", s)
+    s = _TAG_RE.sub("", s)
+    s = _TAG2_RE.sub("", s)
+    s = re.sub(r"\s+", " ", s).strip(" ·-—_|/")
+    return s or str(s).strip()
+
+
+# 官网首页版块（顺序与官网一致）；每块 16 部，自带海报
+HOME_CATS = [("dianshiju", "电视剧"), ("duanju", "短剧"), ("dongman", "动漫"),
+             ("dianying", "电影"), ("zongyi", "综艺")]
+HOME_CAT_MAP = dict(HOME_CATS)
+
 VIDEO_EXT = ('.mp4', '.mkv', '.ts', '.iso', '.rmvb', '.avi', '.mov', '.mpeg', '.mpg',
              '.wmv', '.3gp', '.asf', '.m4v', '.flv', '.vob', '.strm', '.tp', '.f4v',
              '.webm', '.m2ts', '.ogv')
@@ -514,6 +544,120 @@ class QuarkDrive:
             return ok
         except Exception:
             return False
+
+
+class BaiduDrive:
+    """百度网盘分享：提码 + 列目录匿名可做；取直链必须登录 Cookie（BDUSS/STOKEN）。
+    游客态百度官方已封 sharedownload，所以没填 cookie 时只出线路、播不了。"""
+
+    def __init__(self, cookie=""):
+        self.cookie = cookie or ""
+        self.session = requests.Session()
+        self.session.headers.update({"User-Agent": PC_UA})
+        if self.cookie:
+            self.session.headers["Cookie"] = self.cookie
+
+    @staticmethod
+    def parse_share(url):
+        m = re.search(r"pan\.baidu\.com/s/(1[\w\-]+)", url or "")
+        if not m:
+            return None
+        surl = m.group(1)[1:]
+        q = re.search(r"[?&]pwd=(\w{4})", url)
+        return surl, (q.group(1) if q else "")
+
+    def _page(self, surl, pwd):
+        """打开分享页 -> (shareid, uk, referer)；需要提取码时顺手提交"""
+        referer = "https://pan.baidu.com/s/1" + surl
+        h = ""
+        try:
+            h = self.session.get(referer, timeout=15).text
+        except Exception:
+            h = ""
+        if pwd and "请输入提取码" in h:
+            try:
+                self.session.post("https://pan.baidu.com/share/verify",
+                                  params={"surl": surl, "t": int(time.time() * 1000),
+                                          "channel": "chunlei", "web": "1",
+                                          "app_id": "250528", "clienttype": "0"},
+                                  data={"pwd": pwd}, headers={"Referer": referer}, timeout=15)
+            except Exception:
+                pass
+        m1 = re.search(r'shareid:"(\d+)"', h)
+        m2 = re.search(r'share_uk:"(\d+)"', h)
+        return (m1.group(1) if m1 else ""), (m2.group(1) if m2 else ""), referer
+
+    def _ls(self, surl, d, referer, root, limit=1000):
+        """单目录分页拉全（百度每页最多 100 条）"""
+        out, page = [], 1
+        while len(out) < limit and page <= 30:
+            try:
+                j = self.session.get("https://pan.baidu.com/share/list",
+                                     params={"shorturl": surl, "dir": d, "root": root, "page": str(page),
+                                             "num": "100", "order": "name", "desc": "0", "showempty": "0",
+                                             "web": "1", "channel": "chunlei", "app_id": "250528",
+                                             "bdstoken": ""},
+                                     headers={"Referer": referer}, timeout=15).json()
+                lst = j.get("list") or []
+            except Exception:
+                break
+            out += lst
+            if len(lst) < 100:
+                break
+            page += 1
+        return out
+
+    def list_videos(self, share_url, limit=500):
+        meta = self.parse_share(share_url)
+        if not meta:
+            return []
+        surl, pwd = meta
+        shareid, uk, referer = self._page(surl, pwd)
+        out = []
+
+        def walk(d, root, dep=0):
+            if dep > 6 or len(out) >= limit:
+                return
+            for f in self._ls(surl, d, referer, root):
+                if len(out) >= limit:
+                    return
+                if f.get("isdir") == "1":
+                    path = f.get("path") or (d.rstrip("/") + "/" + (f.get("server_filename") or ""))
+                    walk(path, "0", dep + 1)
+                else:
+                    nm = f.get("server_filename") or ""
+                    if re.search(r"\.(mp4|mkv|avi|ts|m2ts|flv|mov|wmv|rmvb)$", nm, re.I):
+                        out.append({"file_name": nm, "fid": f.get("fs_id"),
+                                    "size": int(f.get("size") or 0), "shareid": shareid,
+                                    "uk": uk, "surl": surl, "pwd": pwd})
+        walk("/", "1")
+        return out
+
+    def download_url(self, fid, shareid, uk, surl, pwd=""):
+        """登录态取 dlink；没 cookie 直接返回空（游客已被封）"""
+        if not self.cookie:
+            return ""
+        referer = "https://pan.baidu.com/s/1" + surl
+        try:
+            self._page(surl, pwd)          # 保证会话里有 BDCLND(randsk)
+            sekey = self.session.cookies.get("BDCLND") or ""
+            ts = int(time.time())
+            sign = hashlib.md5(("%s%s%s%s" % (uk, shareid, fid, ts)).encode()).hexdigest()
+            body = {"encrypt": "0", "product": "share", "type": "dlink",
+                    "fid_list": json.dumps([int(fid)]), "uk": uk, "primaryid": shareid,
+                    "extra": json.dumps({"sekey": sekey})}
+            r = self.session.post("https://pan.baidu.com/api/sharedownload",
+                                  params={"sign": sign, "timestamp": str(ts), "channel": "chunlei",
+                                          "clienttype": "0", "web": "1", "app_id": "250528",
+                                          "bdstoken": ""},
+                                  data=body, headers={"Referer": referer}, timeout=20)
+            j = r.json()
+            lst = j.get("list") or []
+            if lst:
+                return lst[0].get("dlink") or ""
+        except Exception:
+            return ""
+        return ""
 
 
 # ---------------------------------------------------------------------------
@@ -1452,6 +1596,134 @@ def maccms_category(site, tid, pg, extend):
 
 
 # ---------------------------------------------------------------------------
+# 配置中心（csp_Config）的网盘账号
+# ---------------------------------------------------------------------------
+# 影视野的「配置中心」扫码登录后不写数据库，而是把 cookie 明文落到外部存储：
+#   jar 里 merge/m/k.b() = new File(Environment.getExternalStorageDirectory(), "TVBox")
+#   /sdcard/TVBox/quark_cookie.txt  uc_cookie.txt  baidu.txt  xunlei.txt
+#   guangya.txt  cloud189.txt  cloud123.txt  aliyun.txt  bili_cookie.txt  uc_token.txt
+# 这些是公共文件，本插件与 jar 同 uid 运行，open() 就能读 —— 不必须是 Java 类。
+PAN_CK_FILE = {
+    "quark": "quark_cookie.txt",
+    "uc": "uc_cookie.txt",
+    "uc_token": "uc_token.txt",
+    "baidu": "baidu.txt",
+    "xunlei": "xunlei.txt",
+    "guangya": "guangya.txt",
+    "189": "cloud189.txt",
+    "123": "cloud123.txt",
+    "ali": "aliyun.txt",
+    "bili": "bili_cookie.txt",
+}
+
+_CFG_DIRS = None
+
+
+def _app_pkgs():
+    """当前 App 包名：Android 11+ 部分机型会把 TVBox 目录放到应用私有路径"""
+    out = []
+    try:
+        with open("/proc/self/cmdline", "rb") as f:
+            p = (f.read() or b"").split(b"\x00")[0].decode("utf-8", "ignore").strip()
+        if p and "." in p and ":" not in p:
+            out.append(p)
+    except Exception:
+        pass
+    for p in list(sys.path)[:24]:
+        m = re.search(r"/data/(?:user/\d+|data)/([A-Za-z0-9_.]+)/", str(p))
+        if m and m.group(1) not in out:
+            out.append(m.group(1))
+    return out
+
+
+def _cfg_dirs():
+    global _CFG_DIRS
+    if _CFG_DIRS is not None:
+        return _CFG_DIRS
+    ds = ["/storage/emulated/0/TVBox", "/sdcard/TVBox", "/storage/self/primary/TVBox"]
+    for pkg in _app_pkgs():
+        ds += [
+            "/data/data/%s/files/TVBox" % pkg,
+            "/data/user/0/%s/files/TVBox" % pkg,
+            "/storage/emulated/0/Android/data/%s/files/TVBox" % pkg,
+        ]
+    _CFG_DIRS = ds
+    return ds
+
+
+def _clean_cookie(s):
+    s = (s or "").strip().strip("\ufeff")
+    s = re.sub(r"^\s*(?:cookie|Cookie)\s*[:=]\s*", "", s)
+    return s.strip().strip(";").strip()
+
+
+def _parse_cookie_text(txt):
+    """兼容三种存法：纯 cookie 字符串 / 被换行拆开的长串 / JSON（CookieJar 的 a、b、c 字段）"""
+    t = (txt or "").strip().lstrip("\ufeff")
+    if not t:
+        return ""
+    if t[0] in "{[":
+        try:
+            j = json.loads(t)
+        except Exception:
+            j = None
+        if isinstance(j, dict):
+            for k in ("cookie", "c", "value", "cookieStr", "cookie_str"):
+                v = j.get(k)
+                if isinstance(v, str) and v.strip():
+                    return _clean_cookie(v)
+            return ""
+        if isinstance(j, list):
+            parts = []
+            for x in j:
+                if isinstance(x, str):
+                    parts.append(x)
+                elif isinstance(x, dict):
+                    for k in ("cookie", "c", "value"):
+                        if isinstance(x.get(k), str) and x[k].strip():
+                            parts.append(x[k])
+                            break
+            return "; ".join(_clean_cookie(p) for p in parts if _clean_cookie(p))
+        return ""
+    lines = [x.strip() for x in t.replace("\r", "\n").split("\n") if x.strip()]
+    if not lines:
+        return ""
+    # 一律拼回去：cookie 被编辑器/粘贴换行拆开是常态，截断会丢一半字段
+    buf = ""
+    for x in lines:
+        if buf and not buf.endswith(";"):
+            buf += ";"
+        buf += x
+    return _clean_cookie(buf)
+
+
+def pan_cookie(kind):
+    """读配置中心里对应网盘的 cookie，读不到返回空串"""
+    name = PAN_CK_FILE.get(kind)
+    if not name:
+        return ""
+    for d in _cfg_dirs():
+        p = os.path.join(d, name)
+        try:
+            if not os.path.isfile(p):
+                continue
+            with open(p, "rb") as f:
+                raw = f.read(1024 * 512)
+        except Exception:
+            continue
+        if not raw:
+            continue
+        try:
+            txt = raw.decode("utf-8-sig")
+        except Exception:
+            txt = raw.decode("gbk", "ignore")
+        ck = _parse_cookie_text(txt)
+        if ck:
+            return ck
+    return ""
+
+
+# ---------------------------------------------------------------------------
 # 单站 Spider
 # ---------------------------------------------------------------------------
 class Spider(Spider):
@@ -1485,32 +1757,43 @@ class Spider(Spider):
         self.site = site
         # Cookie 来源：站点「配置」里的字段 → 通用 cookie → 宿主下发的全局配置（配置中心）
         cfg = {}
-        for fn in ("getAppYsdConfig", "getYsdConfig", "getConfig"):
+        for fn in ("getAppYsdConfig", "getYsdConfig", "getConfig", "getSpiderConfig"):
             f = getattr(self, fn, None)
-            if callable(f):
+            if not callable(f):
+                continue
+            try:
+                got = f()
+            except Exception:
+                continue
+            if isinstance(got, str):
                 try:
-                    got = f()
-                    if isinstance(got, dict):
-                        cfg.update(got)
-                    elif isinstance(got, str) and got.strip().startswith("{"):
-                        cfg.update(json.loads(got))
+                    got = json.loads(got)
                 except Exception:
-                    pass
+                    got = {}
+            if isinstance(got, (dict, list)):
+                cfg.update(self._flatten_cfg(got))
         for k in ("ext", "extend"):
             v = getattr(self, k, None)
             if isinstance(v, dict):
-                cfg.update(v)
+                cfg.update(self._flatten_cfg(v))
         def _ck(*names):
-            for n in names:
+            want = [n.lower() for n in names]
+            for n in want:
                 for src in (ext, cfg):
-                    v = src.get(n) if isinstance(src, dict) else None
-                    if isinstance(v, str) and v.strip():
-                        return v.strip()
+                    if not isinstance(src, dict):
+                        continue
+                    for k, v in src.items():
+                        if str(k).lower() == n and isinstance(v, str) and v.strip():
+                            return v.strip()
             return ""
-        uc_ck = _ck("uc_cookie", "uc", "UC", "cookie_uc", "UC_cookie", "cookie")
-        qk_ck = _ck("quark_cookie", "quark", "夸克", "cookie_quark", "Quark_cookie", "cookie")
+        # 配置中心（csp_Config）优先：扫码登录后它把 cookie 写成 /sdcard/TVBox/*.txt
+        uc_ck = pan_cookie("uc") or _ck("uc_cookie", "uc", "UC", "cookie_uc", "UC_cookie", "cookie")
+        qk_ck = pan_cookie("quark") or _ck("quark_cookie", "quark", "夸克", "cookie_quark", "Quark_cookie", "cookie")
+        bd_ck = pan_cookie("baidu") or _ck("baidu_cookie", "baidu", "百度", "cookie_baidu", "Baidu_cookie", "bd_cookie")
+        self._ck_src = {"uc": bool(uc_ck), "quark": bool(qk_ck), "baidu": bool(bd_ck)}
         self.uc = UCDrive(uc_ck)
         self.quark = QuarkDrive(qk_ck)
+        self.baidu = BaiduDrive(bd_ck)
         self.pan123 = Pan123()
         self.proxy = LocalStreamProxy.instance()
         self.accel_on = str(ext.get("accel", "1")).strip().lower() not in ("0", "false", "no", "off")
@@ -1526,6 +1809,24 @@ class Spider(Spider):
         self._api_cache = {}
         self._xfer_cache = {}
         self._title_cache = {}
+
+    @staticmethod
+    def _flatten_cfg(obj, out=None, depth=0):
+        """配置中心/宿主下发的配置常常套好几层（{config:{...}}），递归摊平成 {键: 字符串}"""
+        if out is None:
+            out = {}
+        if depth > 5 or obj is None:
+            return out
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(v, str):
+                    out.setdefault(str(k), v)
+                elif isinstance(v, (dict, list)):
+                    Spider._flatten_cfg(v, out, depth + 1)
+        elif isinstance(obj, (list, tuple)):
+            for v in obj:
+                Spider._flatten_cfg(v, out, depth + 1)
+        return out
 
     def getName(self):
         return SITE["name"]
@@ -1582,6 +1883,74 @@ class Spider(Spider):
                     out[v["disk_type"]] = v["url"]
         return out
 
+    def _clean_name(self, s):
+        return clean_title(s)
+
+    def _home_html(self):
+        """官网首页 HTML（版块列表是服务端直出的，自带海报，缓存 15 分钟）"""
+        ent = getattr(self, "_home_ent", None)
+        if ent and time.time() - ent[1] < 900:
+            return ent[0]
+        h = ""
+        try:
+            r = requests.get(self.SITE_URL + "/", timeout=12, headers={
+                "User-Agent": PC_UA, "Referer": self.SITE_URL + "/"})
+            h = r.text or ""
+        except Exception:
+            h = ""
+        self._home_ent = (h, time.time())
+        return h
+
+    def _home_blocks(self):
+        """解析首页五个版块 -> {"电视剧": [{"t": 剧名, "pic": 海报}, ...]}"""
+        ent = getattr(self, "_blk_ent", None)
+        if ent and time.time() - ent[1] < 900:
+            return ent[0]
+        out = {}
+        h = self._home_html()
+        for b in (re.split(r'<div class="block">', h)[1:] if h else []):
+            m = re.search(r'<div class="nav">\s*([^<]{1,12})', b)
+            nav = (m.group(1).strip() if m else "")
+            if not nav:
+                continue
+            items, seen = [], set()
+            for a in re.finditer(
+                    r'<a\s+href="/s/([^"]+?)\.html"[\s\S]{0,800}?<img src="([^"]+)"[\s\S]{0,600}?<p>([^<]+)</p>', b):
+                pic = a.group(2).replace("&amp;", "&").strip()
+                t = clean_title(a.group(3)) or a.group(3).strip()
+                if not t or t in seen:
+                    continue
+                seen.add(t)
+                items.append({"t": t, "pic": pic})
+            if items:
+                out[nav] = items
+        self._blk_ent = (out, time.time())
+        return out
+
+    def _pic_map(self):
+        """剧名 -> 海报（首页版块合计约 80 张，用于给 API 列表补图）"""
+        m = getattr(self, "_pics", None)
+        if isinstance(m, dict):
+            return m
+        m = {}
+        for items in (self._home_blocks() or {}).values():
+            for it in items:
+                m.setdefault(it["t"], it["pic"])
+        self._pics = m
+        return m
+
+    def _vod_home(self, it):
+        """首页版块项 -> vod（无 id，按名字在详情里找资源）"""
+        name, pic = it.get("t") or "", it.get("pic") or ""
+        # 只编码剧名（海报 URL 太长，塞进 vod_id 会被部分客户端截断）
+        enc = base64.urlsafe_b64encode(name.encode("utf-8")).decode("utf-8").rstrip("=")
+        vid = "xusou@q" + enc
+        try:
+            self._title_cache[vid] = name
+        except Exception:
+            pass
+        return {"vod_id": vid, "vod_name": name, "vod_pic": pic, "vod_remarks": ""}
+
     def _vod_from_item(self, it):
         lk = self._links_dict(it)
         mark = ""
@@ -1589,50 +1958,84 @@ class Spider(Spider):
             if lk.get(k):
                 mark = label
                 break
-        upd = (it.get("updated_at") or "")[:10]
-        name = it.get("name") or it.get("canonical_name") or ""
+        name = clean_title(it.get("canonical_name") or it.get("name") or "")
         vid = "xusou@i%s" % it.get("id")
         try:
             self._title_cache[vid] = name
         except Exception:
             pass
-        return {"vod_id": vid, "vod_name": name, "vod_pic": "",
-                "vod_remarks": (mark + (" · " + upd if upd else "")).strip()}
+        return {"vod_id": vid, "vod_name": name,
+                "vod_pic": (self._pic_map() or {}).get(name, ""),
+                "vod_remarks": mark}
 
     # ---------- 首页 / 分类 ----------
     def homeContent(self, filter):
-        classes = [
-            {"type_id": "recent", "type_name": "🔥最近更新"},
-            {"type_id": "tv", "type_name": "剧集"},
-            {"type_id": "movie", "type_name": "电影"},
-            {"type_id": "other", "type_name": "其他"},
-        ]
+        classes = [{"type_id": "daily", "type_name": "每日更新"}]
+        for tid, nm in HOME_CATS:
+            classes.append({"type_id": tid, "type_name": nm})
+        classes += [{"type_id": "tv", "type_name": "剧集大全"},
+                    {"type_id": "movie", "type_name": "电影大全"},
+                    {"type_id": "other", "type_name": "其他资源"}]
         res = {"class": classes}
         if filter:
-            res["filters"] = {"recent": [{"key": "days", "name": "范围", "value": [
+            res["filters"] = {"daily": [{"key": "days", "name": "范围", "value": [
                 {"n": "1天", "v": "1"}, {"n": "3天", "v": "3"},
                 {"n": "7天", "v": "7"}, {"n": "30天", "v": "30"}]}]}
         return res
 
     def homeVideoContent(self):
-        items = self._api_items(self._api_get({"recent": 3}, ttl=600))
-        return {"list": [self._vod_from_item(i) for i in items if self._links_dict(i)]}
+        """首页推荐：直接用官网版块（海报齐全），不足时用 API 补齐"""
+        blocks = self._home_blocks() or {}
+        vods, seen = [], set()
+        for _tid, nm in HOME_CATS:
+            for it in (blocks.get(nm) or [])[:8]:
+                if it["t"] in seen:
+                    continue
+                seen.add(it["t"])
+                vods.append(self._vod_home(it))
+        if len(vods) < 12:
+            for i in self._api_items(self._api_get({"recent": 3}, ttl=600)):
+                if self._has_free(self._links_dict(i)):
+                    vods.append(self._vod_from_item(i))
+        return {"list": vods[:30]}
+
+    @staticmethod
+    def _has_free(lk):
+        """只要有网盘链接就保留 —— 许搜给几种网盘，线路里就显示几种"""
+        return bool(lk)
+
+    def _api_cat(self, tid, pg):
+        pg = max(1, int(pg or 1))
+        data = self._api_get({"all": 1, "type": tid, "page": pg, "per_page": 30}, ttl=300)
+        vods = [self._vod_from_item(i) for i in self._api_items(data) if self._has_free(self._links_dict(i))]
+        return {"list": vods, "page": pg,
+                "pagecount": pg + 1 if len(vods) >= 30 else pg,
+                "limit": 30, "total": 999999}
 
     def categoryContent(self, tid, pg, filter, extend):
+        tid = str(tid)
         pg = int(pg or 1)
-        if str(tid) == "recent":
+        if tid == "daily":
             try:
                 days = int((extend or {}).get("days") or 3)
             except Exception:
                 days = 3
             items = self._api_items(self._api_get({"recent": min(30, max(1, days))}, ttl=600))
-            vods = [self._vod_from_item(i) for i in items if self._links_dict(i)]
+            vods = [self._vod_from_item(i) for i in items if self._has_free(self._links_dict(i))]
             return {"list": vods, "page": 1, "pagecount": 1, "limit": len(vods), "total": len(vods)}
-        data = self._api_get({"all": 1, "type": tid, "page": pg, "per_page": 30}, ttl=300)
-        items = self._api_items(data)
-        vods = [self._vod_from_item(i) for i in items if self._links_dict(i)]
-        return {"list": vods, "page": pg, "pagecount": 999 if len(vods) >= 30 else pg,
-                "limit": 30, "total": 999999}
+        nm = HOME_CAT_MAP.get(tid)
+        if nm:
+            items = (self._home_blocks() or {}).get(nm) or []
+            if pg == 1 and items:
+                vods = [self._vod_home(x) for x in items]
+                return {"list": vods, "page": 1, "pagecount": 1, "limit": len(vods), "total": len(vods)}
+            # 官网版块只有 16 部；电视剧/电影第 2 页起退回 API 继续翻，其余到这就没了
+            if tid == "dianshiju":
+                return self._api_cat("tv", pg - 1)
+            if tid == "dianying":
+                return self._api_cat("movie", pg - 1)
+            return {"list": [], "page": pg, "pagecount": pg, "limit": 0, "total": 0}
+        return self._api_cat(tid, pg)
 
     # ---------- 搜索 ----------
     def _sse_search(self, key, is_type, deadline=2.5):
@@ -1715,6 +2118,44 @@ class Spider(Spider):
         title = (getattr(self, "_title_cache", {}) or {}).get(vid, "")
         pans, content = {}, ""
 
+        if body.startswith("q"):
+            # 首页版块项只有名字没有 id：先查官方资源库，查不到再走全网搜转存
+            try:
+                name = base64.urlsafe_b64decode(
+                    body[1:] + "=" * (-len(body[1:]) % 4)).decode("utf-8")
+                pic = (self._pic_map() or {}).get(name, "")
+            except Exception:
+                name, pic = title, ""
+            name = name or title
+            title = title or name
+            it = self._find_item(name)
+            if it:
+                lk = self._links_dict(it)
+                if lk.get("quark"):
+                    pans["夸克"] = [lk["quark"]]
+                if lk.get("uc"):
+                    pans["UC"] = [lk["uc"]]
+                if lk.get("123"):
+                    pans["123"] = [lk["123"]]
+                if lk.get("baidu"):
+                    pans["百度"] = [lk["baidu"]]
+                self._fill_extra(pans, lk)
+                content = "资源更新：%s\n来源：许搜（%s）" % (it.get("updated_at") or "-", self.SITE_URL)
+            else:
+                hit = self._sse_pick(name)
+                if hit:
+                    url = self._transfer(hit[0], hit[1])
+                    if "pan.quark.cn" in url:
+                        pans["夸克"] = [url]
+                    elif "drive.uc.cn" in url:
+                        pans["UC"] = [url]
+                content = "来源：许搜全网搜（%s）" % self.SITE_URL
+            if not pans:
+                return {"list": [{"vod_id": vid, "vod_name": title or name, "vod_pic": pic,
+                                  "vod_play_from": "提示",
+                                  "vod_play_url": "该片暂无可用网盘线路，返回换一部试试$none"}]}
+            return {"list": [self._build_vod(vid, title or name, pic, content, pans)]}
+
         if body.startswith("i"):
             rid = body[1:]
             d = self._api_get({"id": rid}, ttl=3600)
@@ -1728,6 +2169,9 @@ class Spider(Spider):
                     pans["UC"] = [lk["uc"]]
                 if lk.get("123"):
                     pans["123"] = [lk["123"]]
+                if lk.get("baidu"):
+                    pans["百度"] = [lk["baidu"]]
+                self._fill_extra(pans, lk)
                 content = "资源更新：%s\n来源：许搜（%s）" % (it.get("updated_at") or "-", self.SITE_URL)
         else:
             # t0@<b64token> / t3@<b64token>
@@ -1751,6 +2195,33 @@ class Spider(Spider):
                               "vod_play_from": "提示",
                               "vod_play_url": "该资源暂无夸克/UC 免登线路（可能只有百度盘）$none"}]}
         return {"list": [self._build_vod(vid, title or "许搜资源", "", content, pans)]}
+
+    def _find_item(self, name):
+        """在官方资源库里按剧名找一条带夸克/UC 的记录（精确优先，其次包含）"""
+        if not name:
+            return None
+        d = self._api_get({"search": name, "page": 1, "per_page": 20}, ttl=1800)
+        items = [i for i in self._api_items(d) if self._has_free(self._links_dict(i))]
+        if not items:
+            return None
+        for i in items:
+            if clean_title(i.get("canonical_name") or i.get("name") or "") == name:
+                return i
+        for i in items:
+            cn = clean_title(i.get("canonical_name") or i.get("name") or "")
+            if cn and (name in cn or cn in name):
+                return i
+        return None
+
+    def _sse_pick(self, name):
+        """全网搜兜底：挑标题最接近的一条（短剧/综艺多在这个池子里）"""
+        try:
+            for tok, ttl2, _line in self._sse_search(name, 0, deadline=4.0):
+                if name and (name in ttl2 or ttl2 in name):
+                    return tok, ttl2
+        except Exception:
+            pass
+        return None
 
     def _vod_pan_links(self, real_id):
         ent = self._link_cache.get(real_id)
@@ -1898,6 +2369,24 @@ class Spider(Spider):
                 return int(m.group(1))
         return idx
 
+    PAN_LABEL = {
+        "115": "115", "xunlei": "迅雷", "tianyi": "天翼", "cloud189": "天翼",
+        "aliyun": "阿里", "ali": "阿里", "mobile": "移动", "yun139": "移动",
+        "guangya": "光鸭", "uc": "UC", "quark": "夸克", "baidu": "百度", "123": "123",
+    }
+
+    def _fill_extra(self, pans, lk):
+        """UC/夸克/123/百度 之外的网盘（115、迅雷、天翼、阿里、移动…）也记下来，
+        线路里照样显示 —— 用户要的是"许搜给几种就出几条"，能不能播另外提示。"""
+        known = {"quark", "uc", "123", "baidu"}
+        extra = pans.setdefault("__extra", [])
+        for k, url in (lk or {}).items():
+            if k in known or not url:
+                continue
+            lab = self.PAN_LABEL.get(k, k)
+            if (lab, url) not in extra:
+                extra.append((lab, url))
+
     def _build_vod(self, vod_id, title, pic, content, pans):
         uc_lines, quark_lines, p123_lines = [], [], []
         uc_ref = []          # 主 UC 线路的【集号】序列（夸克线路按它对齐显示）
@@ -1907,6 +2396,7 @@ class Spider(Spider):
                 items = self.uc.list_videos(link, limit=500)
             except Exception:
                 items = []
+            items = sorted(items, key=lambda x: (self._ep_num(x.get("file_name"), 10 ** 6), x.get("file_name") or ""))
             if items:
                 eps = [f"{self._ep_display(title, it['file_name'], i + 1, it.get('size'))}$"
                        f"{it['file_name']}__{it['fid']}+{it['pwd_id']}+{it['share_fid_token']}"
@@ -1923,6 +2413,7 @@ class Spider(Spider):
                 items = self.quark.list_videos(link, limit=500)
             except Exception:
                 items = []
+            items = sorted(items, key=lambda x: (self._ep_num(x.get("file_name"), 10 ** 6), x.get("file_name") or ""))
             if items:
                 eps = []
                 for i, it in enumerate(items):
@@ -1944,6 +2435,21 @@ class Spider(Spider):
                            f"+{it['size']}+{quote(it['download_url'], safe='')}")
                     eps.append(f"{self._ep_display(title, it['file_name'], i + 1, it.get('size'))}${pid}")
                 p123_lines.append((len(eps), "#".join(eps)))
+        # 百度（匿名只能列目录；直链要登录 cookie，没填也能先看到线路）
+        bd_lines = []
+        for link in pans.get("百度", []):
+            try:
+                items = self.baidu.list_videos(link, limit=300)
+            except Exception:
+                items = []
+            items = sorted(items, key=lambda x: (self._ep_num(x.get("file_name"), 10 ** 6), x.get("file_name") or ""))
+            if items:
+                eps = []
+                for i, it in enumerate(items):
+                    eps.append("%s$B~%s+%s+%s+%s+%s" % (
+                        self._ep_display(title, it["file_name"], i + 1, it.get("size")),
+                        it["fid"], it["shareid"], it["uk"], it["surl"], it.get("pwd") or ""))
+                bd_lines.append((len(eps), "#".join(eps)))
         play_from, play_url = [], []
         # 集数多的线路排前面（剧情更全），线路名带集数
         for i, (cnt, urls) in enumerate(sorted(uc_lines, key=lambda x: -x[0])):
@@ -1955,7 +2461,14 @@ class Spider(Spider):
         for i, (cnt, urls) in enumerate(sorted(p123_lines, key=lambda x: -x[0])):
             play_from.append(f"123云盘{cnt}集#{i + 1}")
             play_url.append(urls)
-        # 百度/迅雷/天翼/阿里/移动 均需登录转存，不支持免登直链，直接不出线路
+        for i, (cnt, urls) in enumerate(sorted(bd_lines, key=lambda x: -x[0])):
+            play_from.append(f"百度网盘{cnt}集#{i + 1}")
+            play_url.append(urls)
+        # 其余网盘（115/迅雷/天翼/阿里/移动/光鸭…）：整条分享出一条线路，
+        # 点击时给准确提示（这些要账号，jar 里也是走配置中心的 cookie）
+        for lab, link in pans.get("__extra", []):
+            play_from.append("%s（整条）" % lab)
+            play_url.append("整条分享$R~%s~%s" % (lab, quote(link, safe="")))
         if not play_from:
             play_from, play_url = ["提示"], ["UC/夸克/123分享已失效（或仅有百度等需登录网盘），请返回换一条$none"]
         return {"vod_id": vod_id, "vod_name": title, "vod_pic": pic, "vod_content": content,
@@ -2118,12 +2631,12 @@ class Spider(Spider):
 
     # ---------- 播放：UC 三级回退 + 123 直链 ----------
     def _ck_hint(self, kind):
-        """游客通道被关时，明确告诉用户该去哪填 Cookie（而不是含糊的“获取失败”）。"""
+        """游客通道被关时，直接告诉用户去配置中心扫码，而不是含糊的“获取失败”。"""
         ck = self.quark.cookie if kind == "夸克" else self.uc.cookie
         if ck:
             return ""
-        key = "quark_cookie" if kind == "夸克" else "uc_cookie"
-        return "%s 需要登录 Cookie：请点本站「配置」填入 %s 后重试（夸克已关闭游客直链）" % (kind, key)
+        return ("%s 已关闭游客直链：请到【配置中心】扫码登录%s账号，"
+                "登录后本线路自动可用（不用再改接口）" % (kind, kind))
 
     def playerContent(self, flag, play_id, vipFlags):
         # 推送直链的三条线路（对齐 jar Push 站）
@@ -2164,6 +2677,29 @@ class Spider(Spider):
             return {"parse": 0, "msg": "该网盘需登录，暂不支持免登播放"}
         if play_id.endswith(".htm") or "分享$" in flag + play_id or play_id == "none":
             return {"parse": 0, "msg": "该分享解析失败或为需登录网盘，请重试或换线路"}
+        if play_id.startswith("R~"):
+            # 115/迅雷/天翼/阿里/移动/光鸭：只能给整条分享，播不了要说清原因
+            try:
+                _, lab, enc = play_id.split("~", 2)
+                link = unquote(enc)
+            except Exception:
+                lab, link = "该网盘", ""
+            return {"parse": 0, "msg": (
+                "%s 盘没有免登直链：请到【配置中心】扫码登录%s账号后重试，"
+                "或改用夸克/UC/百度线路" % (lab, lab))}
+        if play_id.startswith("B~"):
+            # 百度：fid+shareid+uk+surl+pwd（直链要登录 cookie）
+            try:
+                fid, shareid, uk, surl, pwd = play_id[2:].split("+", 4)
+                dl = self.baidu.download_url(fid, shareid, uk, surl, pwd)
+                if dl:
+                    return {"parse": 0, "url": dl,
+                            "header": {"User-Agent": PC_UA, "Referer": "https://pan.baidu.com/"}}
+                if not self.baidu.cookie:
+                    return {"parse": 0, "msg": "百度盘已关闭游客直链：请到【配置中心】扫码登录百度账号，或改用夸克线路"}
+                return {"parse": 0, "msg": "百度直链没取到（账号可能过期），请到【配置中心】重新扫码登录百度，或改用夸克线路"}
+            except Exception as e:
+                return {"parse": 0, "msg": f"百度解析失败: {e}"}
         if play_id.startswith("Q~"):
             # 夸克免登：Q~name__fid+pwd_id+fid_token（与 UC 同构，仅前缀区分）
             try:

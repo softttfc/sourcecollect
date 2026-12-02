@@ -1,7 +1,7 @@
 {
-  "spider": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Kishuto_API/spider-tbox-20261123.jar;md5;0849170e6cb02b6096dd2bf3d736677b",
-  "logo": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live2.gif?d=20261201",
-  "icon": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live2.gif?d=20261201",
+  "spider": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Kishuto_API/spider-tbox-20261202f.jar;md5;648ee3c37dd67d56e7bb2f2c49299ac8",
+  "logo": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live.gif?d=20261202",
+  "icon": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live.gif?d=20261202",
   "sites": [
     {
       "key": "豆瓣",
@@ -111,19 +111,16 @@
       "key": "xusou",
       "name": "⓿许搜〖网盘〗",
       "type": 3,
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Kishuto_API/py/xusou.py",
+      "api": "csp_Xusou",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "changeable": 1,
       "ext": {
-        "uc_cookie": "",
-        "quark_cookie": "",
-        "accel": "1",
-        "accel_thread": "96",
-        "fast": "1"
+        "site": [
+          "https://xusou.cn"
+        ]
       },
-      "timeout": 20,
+      "timeout": 25,
       "group": "网盘"
     },
     {

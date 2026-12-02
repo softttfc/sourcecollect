@@ -63,6 +63,12 @@
              "api": "https://gitee.com/zdrnko/aa/raw/master/py/gulu.py"
         },
         {
+             "key": "juzi_py",
+             "name": "橘汁视频",
+             "type": 3,
+             "api": "https://gitee.com/zdrnko/aa/raw/master/py/juzi.py"
+        },
+        {
              "key": "hetun_py",
              "name": "河豚视频",
              "type": 3,
@@ -121,41 +127,6 @@
              "name": "埋堆堆粤剧",
              "type": 3,
              "api": "https://gitee.com/zdrnko/aa/raw/master/py/mddcloud.py"
-        },
-        {
-             "key": "qiyiguo_cms",
-             "name": "奇异果视频",
-             "type": 0,
-             "api": "https://iqiyizyapi.com/api.php/provide/vod/at/xml/",
-             "searchable": 1,
-             "changeable": 1,
-             "playurl": "json:https://www.iqiyizyjx.com/?url="
-        },
-        {
-             "key": "wllive_py",
-             "name": "网络Live",
-             "type": 3,
-             "api": "https://gitee.com/zdrnko/aa/raw/master/py/wllive.py"
-        },
-        {
-             "key": "bililive_py",
-             "name": "哔哩Live",
-             "type": 3,
-             "api": "https://gitee.com/zdrnko/aa/raw/master/py/bililive.py"
-        },
-        {
-             "key": "dylive_py",
-             "name": "抖音Live",
-             "type": 3,
-             "api": "https://gitee.com/zdrnko/aa/raw/master/py/dylive.py"
-        },
-        {
-             "key": "kglive",
-             "name": "酷狗Live",
-             "type": 4,
-             "api": "http://nm.4688888.xyz/vod/kg/kglive.php/provide/vod/",
-             "searchable": 1,
-             "changeable": 1
         },
         {
              "key": "ghgdm_py",
@@ -228,6 +199,32 @@
              "changeable": 1
         },
         {
+             "key": "wllive_py",
+             "name": "网络Live",
+             "type": 3,
+             "api": "https://gitee.com/zdrnko/aa/raw/master/py/wllive.py"
+        },
+        {
+             "key": "bililive_py",
+             "name": "哔哩Live",
+             "type": 3,
+             "api": "https://gitee.com/zdrnko/aa/raw/master/py/bililive.py"
+        },
+        {
+             "key": "dylive_py",
+             "name": "抖音Live",
+             "type": 3,
+             "api": "https://gitee.com/zdrnko/aa/raw/master/py/dylive.py"
+        },
+        {
+             "key": "kglive",
+             "name": "酷狗Live",
+             "type": 4,
+             "api": "http://nm.4688888.xyz/vod/kg/kglive.php/provide/vod/",
+             "searchable": 1,
+             "changeable": 1
+        },
+        {
              "key": "juese_py",
              "name": "绝色🔞禁",
              "type": 3,
@@ -269,6 +266,14 @@
             "type": 0,
             "url": "https://hrtv.118138.xyz/tv_proxy.m3u",
             "ua": "okhttp/5.3.2"
+        },
+        {
+            "name": "SMT源",
+            "url": "https://mpimg.cn/preview.php?hash=d6a5cdc279779baabd7380b35ebbcd02",
+            "playerType": 3,
+            "playerUserAgent": "qukan",
+            "type": 0,
+            "ua": "okhttp/3.15"
         }
   ],
   "parses": [
