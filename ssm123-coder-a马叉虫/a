@@ -138,6 +138,20 @@
              "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/hgdj.py"
         },
         {
+             "key": "hongguo_sdk_jar",
+             "name": "红果备用",
+             "type": 3,
+             "api": "csp_HongGuo",
+             "jar": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/jar/hongguo-sdk.jar",
+             "searchable": 1,
+             "quickSearch": 1,
+             "filterable": 1,
+             "ext": {
+                 "signing": "auto",
+                 "cache_mb": 512
+             }
+        },
+        {
              "key": "kwmusic_py",
              "name": "酷我音乐",
              "type": 3,
@@ -283,6 +297,11 @@
             "name": "白嫖鸭",
             "type": 1,
             "url": "https://jx4k.fuyingapi.top/api/?key=f9ecd007748997c6a81a83c425e9448a&url="
+        },
+        {
+            "name": "嗯嗯",
+            "type": 1,
+            "url": "https://jx.xiaofengtv.com/?4k&key=bhimnopvwDHJKUXYZ4&url="
         }
   ]
 }

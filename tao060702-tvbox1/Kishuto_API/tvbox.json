@@ -1,7 +1,7 @@
 {
   "spider": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Kishuto_API/spider-tbox-20261202f.jar;md5;648ee3c37dd67d56e7bb2f2c49299ac8",
-  "logo": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live2.gif?d=20261203",
-  "icon": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live2.gif?d=20261203",
+  "logo": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live.gif?d=20261204",
+  "icon": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/icons/kishuto-live.gif?d=20261204",
   "sites": [
     {
       "key": "豆瓣",
@@ -26,39 +26,46 @@
       "group": "工具"
     },
     {
-      "key": "Kishuto",
-      "name": "◎Kishuto 聚合〖Py〗",
+      "key": "dmgh",
+      "name": "☃动漫共和〖动漫〗",
       "type": 3,
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261117.181436/Kishuto.py",
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261204.1920/dmgh.py",
+      "group": "动漫",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 1,
+      "filterable": 1
+    },
+    {
+      "key": "青空次元",
+      "name": "☃青空次元〖动漫〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261204.1846/sorani.py",
+      "group": "动漫",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "稀饭动漫",
+      "name": "☃稀饭动漫〖动漫〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261204.1956/xifan.py",
+      "group": "动漫",
+      "ext": {},
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "GiriGiri",
+      "name": "☃GiriGiri爱动漫〖动漫〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261204.1956/girigiri.py",
+      "group": "动漫",
       "ext": "",
-      "group": "聚合"
-    },
-    {
-      "key": "xifan",
-      "name": "◎稀饭聚合〖Py〗",
-      "type": 3,
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261111.231907/xifan.py",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 1,
-      "ext": {
-        "detail_budget": 4
-      },
-      "group": "动漫"
-    },
-    {
-      "key": "山楂4K",
-      "name": "◎山楂〖4K解析站〗",
-      "type": 3,
-      "api": "csp_AppSHANZ",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1,
-      "group": "4K专区"
+      "filterable": 1
     },
     {
       "key": "河豚4K",
@@ -79,33 +86,6 @@
       "quickSearch": 1,
       "filterable": 1,
       "group": "4K专区"
-    },
-    {
-      "key": "稀饭动漫",
-      "name": "☃稀饭动漫〖日漫〗",
-      "type": 3,
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261111.231907/xifan.py",
-      "group": "动漫",
-      "ext": {
-        "lines": [
-          "xf"
-        ],
-        "detail_budget": 3
-      },
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "GiriGiri",
-      "name": "☃GiriGiri爱动漫〖日漫〗",
-      "type": 3,
-      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Kishuto_API/py/girigiri.py",
-      "group": "动漫",
-      "ext": "",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
     },
     {
       "key": "xusou",
@@ -142,11 +122,10 @@
       "key": "米诺",
       "name": "②米诺〖APP〗",
       "type": 3,
-      "api": "csp_AppMN",
-      "jar": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Kishuto_API/jar/app.jar;md5;332db0deb08c02e485516a89e8aacec6",
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261204.1956/mino.py",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0,
+      "filterable": 1,
       "timeout": 20,
       "group": "APP影视"
     },
@@ -460,17 +439,6 @@
       },
       "timeout": 20,
       "group": "APP影视"
-    },
-    {
-      "key": "觅盘",
-      "name": "❁觅盘〖盘搜〗",
-      "type": 3,
-      "api": "csp_MiPan",
-      "searchable": 1,
-      "quickSearch": 0,
-      "filterable": 0,
-      "timeout": 20,
-      "group": "网盘"
     }
   ],
   "parses": [
