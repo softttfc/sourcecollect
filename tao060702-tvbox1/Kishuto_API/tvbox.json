@@ -68,6 +68,94 @@
       "filterable": 1
     },
     {
+      "key": "木偶",
+      "name": "❶木偶〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/muou.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "玩偶",
+      "name": "❷玩偶〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/wanyu.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "多多",
+      "name": "❸多多〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/duoduo.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "二小",
+      "name": "❹二小〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/erxiao.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "虎斑",
+      "name": "❺虎斑〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/huban.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "花卷",
+      "name": "❻花卷〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/huajuan.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "快映",
+      "name": "❼快映〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/kuaiying.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "欧歌",
+      "name": "❽欧歌〖网盘〗",
+      "type": 3,
+      "api": "https://gh-proxy.org/https://raw.githubusercontent.com/Altoirea/API/main/Py-Online/tv/20261205.1230/ouge.py",
+      "group": "网盘",
+      "ext": "",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "河豚4K",
       "name": "◎河豚〖4K解析站〗",
       "type": 3,
