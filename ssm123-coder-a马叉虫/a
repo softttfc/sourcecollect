@@ -26,10 +26,16 @@
              "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/yingtan.py"
         },
         {
+             "key": "sx4k_cms",
+             "name": "星影视频",
+             "type": 4,
+             "api": "http://8.134.205.252:39466/pz/sx4k.php/api.php/provide/vod/?ac=list"
+        },
+        {
             "key": "网盘聚合",
             "name": "网盘免扫",
             "type": 3,
-            "api": "https://fastlink.cokey.xyz/f/W61jS8/wpwx.py",
+            "api": "https://fastlink.cokey.xyz/f/xxAacp/wpwx.py",
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1,
@@ -48,12 +54,6 @@
              "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/ydyp.py"
         },
         {
-             "key": "sx4k_cms",
-             "name": "星影视频",
-             "type": 4,
-             "api": "http://8.134.205.252:39466/pz/sx4k.php/api.php/provide/vod/?ac=list"
-        },
-        {
              "key": "miaokan_py",
              "name": "秒看视频",
              "type": 3,
@@ -65,13 +65,7 @@
             "type": 3,
             "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/juzi.py"
         },
-        {
-            "key": "gulu_py",
-            "name": "咕噜视频",
-            "type": 3,
-            "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/gulu.py"
-        },
-        {
+       /* {
             "key": "hetun_py",
             "name": "河豚视频",
             "type": 3,
@@ -82,13 +76,7 @@
              "name": "看客视频",
              "type": 3,
              "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/kanke.py"
-        },
-        {
-             "key": "guazi_py",
-             "name": "瓜子视频",
-             "type": 3,
-             "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/guazi.py"
-        },
+        },*/
         {
              "key": "kxgcj_cms",
              "name": "开心果解析",
@@ -143,7 +131,7 @@
              "type": 3,
              "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/hgdj.py"
         },
-        {
+        /*{
              "key": "hongguo_sdk_jar",
              "name": "红果备用",
              "type": 3,
@@ -156,7 +144,7 @@
                  "signing": "auto",
                  "cache_mb": 512
              }
-        },
+        },*/
         {
              "key": "kwmusic_py",
              "name": "酷我音乐",
@@ -169,7 +157,7 @@
              "type":3,
              "jar": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/jar/fmjs.zip",
              "api":"https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/js/drpy2.min.js",
-              "ext":"https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/js/qtfm.js"
+             "ext":"https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/js/qtfm.js"
         },
         {
              "key": "tangdou_py",
@@ -181,7 +169,7 @@
              "key": "xmly_js",
              "name": "喜马拉雅",
              "type": 3,
-             "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/py/xmly.js"
+             "api": "https://gh-proxy.org/raw.githubusercontent.com/ssm123-coder/a/main/js/xmly.js"
         },
         {
              "key": "体育聚合",
@@ -261,16 +249,25 @@
              "ua": "okhttp/3.15"
         },
         {
-            "name": " 蝴蝶源",
-            "type": 0,
-            "url": "https://lytvs.top/py/alive.m3u",
-            "ua": "okhttp/5.3.2"
+             "name": "大众源",
+             "url": "http://124.71.187.6:2032/extend/adm/live/api/output.php?app=2&format=m3u&key=6rGEETEW1rezTfvx",
+             "type": 0
         },
         {
             "name": "岗奥台",
             "type": 0,
             "url": "https://hrtv.118138.xyz/tv_proxy.m3u",
             "ua": "okhttp/5.3.2"
+        },
+        {
+            "name": "可放台",
+            "type": 0,
+            "url": "https://gh-proxy.org/raw.githubusercontent.com/807080747/zv/main/Liv放.m3u"
+        },
+        {
+            "name": "华视界",
+            "type": 0,
+            "url": "http://gc.gt.tc/o/i/hsj.txt"
         }
   ],
   "parses": [
@@ -278,11 +275,6 @@
              "name": "咪妮",
              "type": 1,
              "url": "http://niubi.69mini.com/api?key=5826c5388ce47abc5919ef5474f075d1&url="
-        },
-        {
-            "name": "备用",
-            "type": 1,
-            "url": "http://jiexi.fc8001.top/leZNmbHdSceTrNsR.php?url="
         },
         {
              "name": "牛马",
@@ -300,49 +292,48 @@
              "url": "https://183933.xyz/xiaye.php?url="
         },
         {
-            "name": "白嫖鸭",
-            "type": 1,
-            "url": "https://jx4k.fuyingapi.top/api/?key=f9ecd007748997c6a81a83c425e9448a&url="
-        },
-        {
             "name": "嗯嗯",
             "type": 1,
-            "url": "https://jx.xiaofengtv.com/?4k&key=bhimnopvwDHJKUXYZ4&url="
+            "url": "https://jx.xiaofengtv.com/?4k&key=bhimnopvwDHJKUXYZ4&url=",
+            "ext": {
+                "flag": [
+                     "qq",
+                     "腾讯",
+                     "qiyi",
+                     "爱奇艺",
+                     "奇异",
+                     "iqiyi",
+                     "youku",
+                     "优酷",
+                     "bilibili",
+                     "哔哩哔哩",
+                     "yk",
+                     "mgtv",
+                     "芒果"
+                ]
+            }
+        },
+        {
+            "name": "备用",
+            "type": "1",
+            "url": "http://zhuimi.xn--v4q818bf34b.com/moyu/zhuimi?token=gKZXJs5f&url=",
+            "ext": {
+                "flag": [
+                     "qq",
+                     "腾讯",
+                     "qiyi",
+                     "爱奇艺",
+                     "奇异",
+                     "iqiyi",
+                     "youku",
+                     "优酷",
+                     "bilibili",
+                     "哔哩哔哩",
+                     "yk",
+                     "mgtv",
+                     "芒果"
+                ]
+            }
         }
-  ],
-  "flags": [
-    "youku",
-    "优酷",
-    "优 酷",
-    "优酷视频",
-    "qq",
-    "腾讯",
-    "腾 讯",
-    "腾讯视频",
-    "iqiyi",
-    "qiyi",
-    "奇艺",
-    "爱奇艺",
-    "爱 奇 艺",
-    "m1905",
-    "xigua",
-    "letv",
-    "leshi",
-    "乐视",
-    "乐 视",
-    "sohu",
-    "搜狐",
-    "搜 狐",
-    "搜狐视频",
-    "tudou",
-    "pptv",
-    "mgtv",
-    "芒果",
-    "imgo",
-    "芒果TV",
-    "芒 果 T V",
-    "bilibili",
-    "哔 哩",
-    "哔 哩 哔 哩"
   ]
 }
