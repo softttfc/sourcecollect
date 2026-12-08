@@ -18,8 +18,8 @@ except ImportError:
     from base.spider import Spider
 
 KEY = 'yingtan4k'
-HOST = 'http://cms.lyyytv.cn'
-CMS_KEY = 'wP5bvxoc3yv7FoBQENFZuAF0EUYr4LTy'
+HOST = 'http://fkcms.lyyytv.cn'
+CMS_KEY = 'z0afJ8wfCMEuLwDMJCFHwFQmaxCzC5zM'
 
 PARSE_API = 'http://4kzj.lyyytv.cn/api/index?appid=10001&videoUrl='
 PARSE_ID_WEB = 9
