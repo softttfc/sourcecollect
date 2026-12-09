@@ -1,70 +1,93 @@
 {
- "generated_at": "2026-10-14T22:40:13",
+ "generated_at": "2026-12-09T04:49:52",
  "is_baseline": false,
  "vod": {
-  "total": 6929,
+  "total": 6235,
   "summary": {
-   "healthy": 182,
-   "degraded": 1630,
-   "unknown": 4593,
-   "dead": 524
+   "healthy": 171,
+   "degraded": 1497,
+   "unknown": 4136,
+   "dead": 431
   },
   "new": [
    {
-    "key": "csp_xml_量子资源",
-    "name": "[367ms|直播] 🐝量子资源",
+    "key": "09蓝光影视",
+    "name": "09蓝光影视",
+    "health": "unknown"
+   },
+   {
+    "key": "8k影视",
+    "name": "8k影视",
+    "health": "unknown"
+   },
+   {
+    "key": "喵派对蓝光",
+    "name": "喵派对蓝光",
+    "health": "unknown"
+   },
+   {
+    "key": "苗点蓝光",
+    "name": "苗点蓝光",
+    "health": "unknown"
+   },
+   {
+    "key": "豪华",
+    "name": "🌅豪华hh",
+    "health": "healthy"
+   },
+   {
+    "key": "虎牙-4",
+    "name": "[137ms|zy] 🍏虎牙",
+    "health": "healthy"
+   },
+   {
+    "key": "黑料-2",
+    "name": "[137ms|zy] 🍊黑料",
     "health": "degraded"
    },
    {
-    "key": "lezi",
-    "name": "🍀乐子资源",
+    "key": "金鹰影视e",
+    "name": "😰金鹰影视",
+    "health": "healthy"
+   },
+   {
+    "key": "77791ef659e8282af587e24e7b0c18a5",
+    "name": "33-墨斗",
+    "health": "healthy"
+   },
+   {
+    "key": "heimuer",
+    "name": "虎牙",
     "health": "degraded"
    },
    {
-    "key": "Ikun资源",
-    "name": "Ikun资源(切片)",
-    "health": "unknown"
+    "key": "360-4",
+    "name": "[137ms|zy] 🍏360",
+    "health": "healthy"
    },
    {
-    "key": "kjh998_吃瓜影院",
-    "name": "吃瓜影院",
-    "health": "unknown"
+    "key": "73b5c89acc8a7c24118857fc514e9218",
+    "name": "6-非凡",
+    "health": "degraded"
    },
    {
-    "key": "kjh998_影视森林",
-    "name": "影视森林",
-    "health": "unknown"
+    "key": "guangsu2",
+    "name": "🍀光速HTTP",
+    "health": "degraded"
    },
    {
-    "key": "hidden",
-    "name": "Hidden",
-    "health": "unknown"
+    "key": "4d6422f0a2bc81fc9606ecc2d97208eb",
+    "name": "8-非凡",
+    "health": "degraded"
    },
    {
-    "key": "type4_site",
-    "name": "Type4",
-    "health": "unknown"
-   },
-   {
-    "key": "d3_儿童",
-    "name": "📚┃儿童┃启蒙",
-    "health": "unknown"
+    "key": "hongniu",
+    "name": "🐂 红牛",
+    "health": "degraded"
    }
   ],
   "gone": [],
   "down": [
-   {
-    "key": "即看影视",
-    "name": "🧿即看┃蓝光",
-    "from": "degraded",
-    "to": "dead"
-   },
-   {
-    "key": "影院蓝光",
-    "name": "🧿影院┃蓝光",
-    "from": "degraded",
-    "to": "dead"
-   },
    {
     "key": "иӮҘзҢ«",
     "name": "рҹҗјв”ғиӮҘзҢ«в”ғAPP",
@@ -90,24 +113,6 @@
     "to": "dead"
    },
    {
-    "key": "五一影视",
-    "name": "五一影视",
-    "from": "degraded",
-    "to": "dead"
-   },
-   {
-    "key": "91动漫",
-    "name": "✨九一┃追番",
-    "from": "degraded",
-    "to": "dead"
-   },
-   {
-    "key": "动漫之家",
-    "name": "✨动漫┃之家",
-    "from": "degraded",
-    "to": "dead"
-   },
-   {
     "key": "csp_XBPQ_qiyou",
     "name": "奇优",
     "from": "degraded",
@@ -120,37 +125,61 @@
     "to": "dead"
    },
    {
-    "key": "bkyy",
-    "name": "🌠布卡┃影视",
+    "key": "csp_Czsapp",
+    "name": "🐞厂长资源",
     "from": "degraded",
     "to": "dead"
    },
    {
-    "key": "石榴影院",
-    "name": "🌰石榴┃影院",
+    "key": "七新",
+    "name": "👼┃七新┃2K",
     "from": "degraded",
     "to": "dead"
    },
    {
-    "key": "速映影视",
-    "name": "🍋速映┃追剧",
+    "key": "农民",
+    "name": "🥝农民",
     "from": "degraded",
     "to": "dead"
    },
    {
-    "key": "稀饭影视",
-    "name": "🍚稀饭┃影视",
+    "key": "猪猪",
+    "name": "☀猪猪🔹在线",
+    "from": "healthy",
+    "to": "dead"
+   },
+   {
+    "key": "再来",
+    "name": "✌️┃再来┃APP",
+    "from": "healthy",
+    "to": "dead"
+   },
+   {
+    "key": "丫丫",
+    "name": "🐷┃丫丫┃动漫",
+    "from": "healthy",
+    "to": "dead"
+   },
+   {
+    "key": "黑猫",
+    "name": "🐼┃黑猫┃APP",
+    "from": "healthy",
+    "to": "dead"
+   },
+   {
+    "key": "csp_xpath_huya",
+    "name": "虎牙(XP)",
+    "from": "degraded",
+    "to": "dead"
+   },
+   {
+    "key": "56动漫",
+    "name": "56｜动漫",
     "from": "degraded",
     "to": "dead"
    }
   ],
   "recovered": [
-   {
-    "key": "csp_XYQHikerAL_阿里苏苏",
-    "name": "苏苏🛰️臻享4K",
-    "from": "dead",
-    "to": "degraded"
-   },
    {
     "key": "来看影视",
     "name": "[616ms|软件] 来看｜影视",
@@ -166,12 +195,6 @@
    {
     "key": "csp_biubiu_voflix",
     "name": "💢vo fl ix〔XB〕",
-    "from": "dead",
-    "to": "degraded"
-   },
-   {
-    "key": "小小影视i",
-    "name": "💥小小┃影视",
     "from": "dead",
     "to": "degraded"
    },
@@ -234,34 +257,116 @@
     "name": "🌹Nike影视",
     "from": "dead",
     "to": "degraded"
+   },
+   {
+    "key": "六度影视",
+    "name": "🍨六度影视",
+    "from": "dead",
+    "to": "degraded"
+   },
+   {
+    "key": "花猫影视",
+    "name": "🐱花猫影视",
+    "from": "dead",
+    "to": "degraded"
    }
   ],
   "counts": {
-   "new": 8,
+   "new": 443,
    "gone": 0,
-   "down": 128,
-   "recovered": 26
+   "down": 74,
+   "recovered": 21
   }
  },
  "live": {
-  "total": 1072,
+  "total": 1205,
   "summary": {
-   "degraded": 497,
-   "healthy": 216,
-   "unknown": 331,
-   "dead": 28
+   "degraded": 494,
+   "healthy": 290,
+   "unknown": 385,
+   "dead": 36
   },
   "counts": {
-   "new": 1,
+   "new": 49,
    "gone": 0,
    "down": 0,
    "recovered": 0
   },
   "new": [
    {
-    "key": "https://tv.tmxk.kdns.fr/yplrnuc7",
-    "name": "Gather「果」",
+    "key": "https://ghfast.top/https://raw.githubusercontent.com/yuanwangokk-1/TV-BOX/main/纯福利/live/mmhy.zzong6599.workers.dev",
+    "name": "全部",
+    "health": "unknown"
+   },
+   {
+    "key": "https://iptv-org.github.io/iptv/countries/tw.m3u",
+    "name": "台灣 公開直播",
+    "health": "healthy"
+   },
+   {
+    "key": "https://iptv-org.github.io/iptv/countries/hk.m3u",
+    "name": "香港 公開直播",
+    "health": "healthy"
+   },
+   {
+    "key": "https://iptv-org.github.io/iptv/countries/cn.m3u",
+    "name": "iptv-org CN",
+    "health": "healthy"
+   },
+   {
+    "key": "https://iptv-org.github.io/iptv/countries/jp.m3u",
+    "name": "日本 公開直播",
+    "health": "healthy"
+   },
+   {
+    "key": "https://iptv-org.github.io/iptv/countries/kr.m3u",
+    "name": "韓國 公開直播",
+    "health": "healthy"
+   },
+   {
+    "key": "https://iptv-org.github.io/iptv/countries/us.m3u",
+    "name": "美國 公開直播",
+    "health": "healthy"
+   },
+   {
+    "key": "https://iptv-org.github.io/iptv/countries/uk.m3u",
+    "name": "英國 公開直播",
+    "health": "healthy"
+   },
+   {
+    "key": "https://githubproxy.cc/https://raw.githubusercontent.com/mytv2026/ysc-config/main/pkg/live_all.m3u",
+    "name": "直播｜全频道（央视卫视+轮播）",
+    "health": "healthy"
+   },
+   {
+    "key": "https://gh-proxy.org/https://raw.githubusercontent.com/niubihu1/tvbox/main/live.txt",
+    "name": "🐯牛虎 ┃ 官方综合",
     "health": "degraded"
+   },
+   {
+    "key": "https://easyzz.dpdns.org/api/tv.png",
+    "name": "📺EasyTV ┃ 熵侦卫视",
+    "health": "degraded"
+   },
+   {
+    "key": "http://127.0.0.1:35457/tv.m3u",
+    "name": "feiyang.allinone",
+    "health": "unknown"
+   },
+   {
+    "key": "http://127.0.0.1:35457/bililive.m3u",
+    "name": "feiyang.bililive",
+    "health": "unknown"
+   },
+   {
+    "key": "http://127.0.0.1:35457/huyayqk.m3u",
+    "name": "feiyang.huyayqk",
+    "health": "unknown"
+   },
+   {
+    "key": "http://127.0.0.1:35457/douyuyqk.m3u",
+    "name": "feiyang.douyuyqk",
+    "health": "unknown"
    }
   ],
   "down": []

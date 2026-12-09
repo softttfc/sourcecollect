@@ -24,6 +24,9 @@ on:
       - "lives/**"
       - "stores/pan_ck.json"
       - "packs/**"
+      - "dist/**"
+      - "ecosystems/**"
+      - "ecosystems.html"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -54,7 +57,7 @@ jobs:
         run: |
           mkdir -p site/exports site/lives site/packs site/stores
           cp index.html site/
-          for f in tvbox.json vod.json live.json short.json status.json; do
+          for f in tvbox_recommended.json tvbox.json vod.json live.json short.json status.json tvbox.html; do
             [ -f "$f" ] && cp "$f" site/ || echo "缺少 $f（跳过）"
           done
           # exports 白名单（不含 any adult 相关导出）
@@ -81,6 +84,11 @@ jobs:
           fi
           [ -f packs/pack_report.json ] && cp packs/pack_report.json site/packs/ || true
           [ -f stores/pan_ck.json ] && cp stores/pan_ck.json site/stores/ || true
+          # 视频源分客户端版本 + 订阅页
+          mkdir -p site/ecosystems
+          cp -r dist/ecosystems/. site/ecosystems/
+          cp ecosystems/index.html site/ecosystems/
+          [ -f ecosystems.html ] && cp ecosystems.html site/
           # 双保险：即使上游误放，adult 系产物也绝不进入 Pages
           find site -iname '*adult*' -delete -print
           echo "---- site 目录 ----"

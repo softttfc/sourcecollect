@@ -1,22 +1,22 @@
 {
- "generated_at": "2026-10-14 22:40:20",
+ "generated_at": "2026-12-09 04:49:59",
  "zip": "tvbox-latest.zip",
- "zip_size_mb": 84.54,
+ "zip_size_mb": 92.66,
  "tvbox": {
-  "sites": 3539,
-  "lives": 517,
-  "parses": 174,
-  "drop_dead": 411,
-  "drop_missing_dep": 73
+  "sites": 4448,
+  "lives": 582,
+  "parses": 192,
+  "drop_dead": 427,
+  "drop_missing_dep": 71
  },
- "short": 184,
+ "short": 219,
  "live": {
   "kept": 1,
   "drop_dead": 0
  },
  "adult": null,
- "dep_files": 506,
- "dep_mb": 88.0,
+ "dep_files": 579,
+ "dep_mb": 96.6,
  "copy_fail": 0,
  "unresolvable": 0,
  "integrity": "ok"
