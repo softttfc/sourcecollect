@@ -1,314 +1,330 @@
-# coding=utf-8
-# !/usr/bin/python
-
-"""
-
-作者 丢丢喵 🚓 内容均从互联网收集而来 仅供交流学习使用 版权归原创者所有 如侵犯了您的权益 请通知作者 将及时删除侵权内容
-                    ====================Diudiumiao====================
-
-"""
-
-from Crypto.Util.Padding import unpad
-from Crypto.Util.Padding import pad
-from urllib.parse import unquote
-from Crypto.Cipher import ARC4
-from urllib.parse import quote
-from base.spider import Spider
-from Crypto.Cipher import AES
-from datetime import datetime
-from bs4 import BeautifulSoup
-from base64 import b64decode
-import urllib.request
-import urllib.parse
-import datetime
-import binascii
-import requests
-import base64
+# -*- coding: utf-8 -*-
+import re
+import sys
 import json
 import time
-import sys
-import re
-import os
 
 sys.path.append('..')
-
-xurl = "https://search.bilibili.com"
-
-xurl1 = "https://api.live.bilibili.com"
-
-headerx = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36 Edg/129.0.0.0'
-          }
+from base.spider import Spider
 
 class Spider(Spider):
-    global xurl
-    global xurl1
-    global headerx
+
+    host = "https://live.bilibili.com"
+    api = "https://api.live.bilibili.com"
+    search_api = "https://api.bilibili.com/x/web-interface/search/type"
+    ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
+
+    headers = {
+        "User-Agent": ua,
+        "Referer": host + "/",
+        "Origin": host,
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+    }
+
+    style = {"type": "rect"}
+    folder_style = {"type": "rect"}
+    limit = 30
+    cover = "./qyg0.png"
+
+    classes_config = [
+        {"type_id": "2", "type_name": "网游"},
+        {"type_id": "3", "type_name": "手游"},
+        {"type_id": "6", "type_name": "单机游戏"},
+        {"type_id": "1", "type_name": "娱乐"},
+        {"type_id": "5", "type_name": "电台"},
+        {"type_id": "9", "type_name": "虚拟主播"},
+        {"type_id": "14", "type_name": "聊天室"},
+        {"type_id": "10", "type_name": "生活"},
+        {"type_id": "11", "type_name": "知识"},
+        {"type_id": "13", "type_name": "赛事"},
+        {"type_id": "15", "type_name": "互动玩法"},
+        {"type_id": "16", "type_name": "购物"},
+    ]
+
+    def init(self, extend=""):
+        self.extend = extend
+        self.danmu_map = {}
 
     def getName(self):
-        return "首页"
-
-    def init(self, extend):
-        pass
+        return "B站直播"
 
     def isVideoFormat(self, url):
-        pass
+        return False
 
     def manualVideoCheck(self):
-        pass
+        return False
 
-    def extract_middle_text(self, text, start_str, end_str, pl, start_index1: str = '', end_index2: str = ''):
-        if pl == 3:
-            plx = []
-            while True:
-                start_index = text.find(start_str)
-                if start_index == -1:
-                    break
-                end_index = text.find(end_str, start_index + len(start_str))
-                if end_index == -1:
-                    break
-                middle_text = text[start_index + len(start_str):end_index]
-                plx.append(middle_text)
-                text = text.replace(start_str + middle_text + end_str, '')
-            if len(plx) > 0:
-                purl = ''
-                for i in range(len(plx)):
-                    matches = re.findall(start_index1, plx[i])
-                    output = ""
-                    for match in matches:
-                        match3 = re.search(r'(?:^|[^0-9])(\d+)(?:[^0-9]|$)', match[1])
-                        if match3:
-                            number = match3.group(1)
-                        else:
-                            number = 0
-                        if 'http' not in match[0]:
-                            output += f"#{match[1]}${number}{xurl}{match[0]}"
-                        else:
-                            output += f"#{match[1]}${number}{match[0]}"
-                    output = output[1:]
-                    purl = purl + output + "$$$"
-                purl = purl[:-3]
-                return purl
-            else:
-                return ""
-        else:
-            start_index = text.find(start_str)
-            if start_index == -1:
-                return ""
-            end_index = text.find(end_str, start_index + len(start_str))
-            if end_index == -1:
-                return ""
+    def destroy(self):
+        self.danmu_map = {}
 
-        if pl == 0:
-            middle_text = text[start_index + len(start_str):end_index]
-            return middle_text.replace("\\", "")
+    def localProxy(self, param):
+        return None
 
-        if pl == 1:
-            middle_text = text[start_index + len(start_str):end_index]
-            matches = re.findall(start_index1, middle_text)
-            if matches:
-                jg = ' '.join(matches)
-                return jg
+    def _json(self, url, params=None, headers=None):
+        r = self.fetch(url, params=params, headers=headers or self.headers, verify=False)
+        text = r.text if hasattr(r, "text") else r.content.decode("utf-8", "ignore")
+        return json.loads(text)
 
-        if pl == 2:
-            middle_text = text[start_index + len(start_str):end_index]
-            matches = re.findall(start_index1, middle_text)
-            if matches:
-                new_list = [f'{item}' for item in matches]
-                jg = '$$$'.join(new_list)
-                return jg
+    def _search_headers(self):
+        headers = dict(self.headers)
+        headers["Referer"] = "https://search.bilibili.com/"
+        headers["Origin"] = "https://search.bilibili.com"
+        return headers
+
+    def _areas(self):
+        cached = _AREA_CACHE.get(self.host)
+        if cached and time.time() - cached[0] < 86400:
+            return cached[1]
+        try:
+            data = self._json(self.api + "/room/v1/Area/getList", {"show_pin": "1"})
+            areas = data.get("data") or []
+        except Exception:
+            areas = []
+        if not areas:
+            return []
+        _AREA_CACHE[self.host] = (time.time(), areas)
+        return areas
 
     def homeContent(self, filter):
-        result = {}
-        result = {"class": [{"type_id": "舞", "type_name": "舞蹈"},
-                            {"type_id": "音乐", "type_name": "音乐"},
-                            {"type_id": "手游", "type_name": "手游"},
-                            {"type_id": "网游", "type_name": "网游"},
-                            {"type_id": "单机游戏", "type_name": "单机游戏"},
-                            {"type_id": "虚拟主播", "type_name": "虚拟主播"},
-                            {"type_id": "电台", "type_name": "电台"},
-                            {"type_id": "体育", "type_name": "体育"},
-                            {"type_id": "聊天", "type_name": "聊天"},
-                            {"type_id": "娱乐", "type_name": "娱乐"},
-                            {"type_id": "电影", "type_name": "影视"},
-                            {"type_id": "新闻", "type_name": "新闻"}]
-                 }
-
-        return result
-
-    def homeVideoContent(self):
-        pass
-
-    def categoryContent(self, cid, pg, filter, ext):
-        result = {}
-        videos = []
-
-        if pg:
-            page = int(pg)
+        areas = self._areas()
+        if areas:
+            classes = [{"type_id": str(a.get("id")), "type_name": a.get("name") or "",
+                        "land": 1, "ratio": 1.78} for a in areas if a.get("id") and a.get("name")]
         else:
-            page = 1
+            classes = [dict(item, land=1, ratio=1.78) for item in self.classes_config]
+        return {"class": classes, "list": []}
 
-        url = f'{xurl}/live?keyword={cid}&page={str(page)}'
-        detail = requests.get(url=url, headers=headerx)
-        detail.encoding = "utf-8"
-        res = detail.text
-        doc = BeautifulSoup(res, "lxml")
+    def _area(self, parent):
+        for area in self._areas():
+            if str(area.get("id") or "") == str(parent):
+                return area
+        return None
 
-        soups = doc.find_all('div', class_="video-list-item")
+    def categoryContent(self, tid, pg, filter, extend):
+        tid = str(tid)
+        if "_a" in tid and tid.startswith("p"):
+            parent, area = tid[1:].split("_a", 1)
+            return self._rooms(parent, area, pg)
+        if tid.isdigit():
+            return self._folders(tid)
+        raise RuntimeError("未知直播分区")
 
-        for vod in soups:
+    def _folders(self, parent):
+        area = self._area(parent)
+        subs = (area or {}).get("list") or []
+        if not subs:
+            return {"page": 1, "pagecount": 1, "limit": 0, "total": 0, "list": []}
+        groups = [{
+            "vod_id": "p%s_a0" % parent,
+            "vod_name": "全部",
+            "vod_pic": (subs[0].get("pic") or self.cover),
+            "vod_tag": "folder",
+            "vod_remarks": "全部直播",
+            "style": self.folder_style,
+        }]
+        for sub in subs:
+            if not sub.get("id") or not sub.get("name"):
+                continue
+            groups.append({
+                "vod_id": "p%s_a%s" % (parent, sub.get("id")),
+                "vod_name": sub.get("name"),
+                "vod_pic": sub.get("pic") or self.cover,
+                "vod_tag": "folder",
+                "vod_remarks": sub.get("parent_name") or "分区",
+                "style": self.folder_style,
+            })
+        return {"page": 1, "pagecount": 1, "limit": len(groups), "total": len(groups), "list": groups}
 
-            names = vod.find('h3', class_="bili-live-card__info--tit")
-            name = names.text.strip().replace('直播中', '')
+    def _rooms(self, parent, area, pg):
+        page = _page_number(pg)
+        try:
+            data = self._json(self.api + "/room/v1/Area/getRoomList", {
+                "parent_area_id": str(parent),
+                "area_id": str(area),
+                "sort_type": "online",
+                "page": str(page),
+                "page_size": str(self.limit),
+            })
+        except Exception:
+            data = {}
+        if data.get("code") not in (0, None):
+            raise RuntimeError("B站分区没有获取到直播间")
+        rooms = data.get("data") or []
+        cards = [self._card(item) for item in rooms if item.get("roomid")]
+        cards = [item for item in cards if item]
+        return {
+            "page": page,
+            "pagecount": page + 1 if len(cards) >= self.limit else page,
+            "limit": self.limit,
+            "total": len(cards) if len(cards) < self.limit else self.limit * (page + 1),
+            "list": cards,
+        }
 
-            id = names.find('a')['href']
-            id = self.extract_middle_text(id, 'bilibili.com/', '?', 0)
+    def _card(self, item, keyword=""):
+        rid = str(item.get("roomid") or "")
+        if not rid:
+            return None
+        title = _plain(item.get("title") or "")
+        uname = _plain(item.get("uname") or "")
+        cover = item.get("user_cover") or item.get("cover") or item.get("pic") or self.cover
+        if cover.startswith("//"):
+            cover = "https:" + cover
+        online = item.get("online")
+        area = item.get("area_name") or item.get("area") or ""
+        remarks = "👤%s" % _count_text(online) if online else ""
+        if area:
+            remarks = "%s · %s" % (remarks, area) if remarks else area
+        if item.get("live_status") == 0:
+            remarks = "未开播"
+        name = "%s - %s" % (uname, title) if uname and title else (title or uname or rid)
+        return {
+            "vod_id": rid,
+            "vod_name": name,
+            "vod_pic": cover,
+            "vod_remarks": remarks,
+            "vod_content": title,
+            "style": self.style,
+        }
 
-            pic = vod.find('img')['src']
-            if 'http' not in pic:
-                pic = "https:" + pic
-
-            remarks = vod.find('a', class_="bili-live-card__info--uname")
-            remark = remarks.text.strip()
-
-            video = {
-                "vod_id": id,
-                "vod_name": name,
-                "vod_pic": pic,
-                "vod_remarks": remark
-                    }
-            videos.append(video)
-
-        result = {'list': videos}
-        result['page'] = pg
-        result['pagecount'] = 9999
-        result['limit'] = 90
-        result['total'] = 999999
-        return result
+    def _parse_room_id(self, raw):
+        nums = re.findall(r"\d{4,12}", str(raw))
+        return nums[-1] if nums else ""
 
     def detailContent(self, ids):
-        did = ids[0]
-        result = {}
-        videos = []
-        xianlu = ''
-        bofang = ''
+        if not ids:
+            return {"list": []}
+        rid = self._parse_room_id(ids[0])
+        if not rid:
+            return {"list": []}
+        try:
+            info = (self._json(self.api + "/room/v1/Room/get_info", {"room_id": rid}) or {}).get("data") or {}
+        except Exception:
+            info = {}
+        if not info:
+            return {"list": []}
+        uname = ""
+        face = ""
+        try:
+            anchor = (self._json(self.api + "/live_user/v1/UserInfo/get_anchor_in_room", {"roomid": rid}) or {}).get("data") or {}
+            base = anchor.get("info") or {}
+            uname = base.get("uname") or ""
+            face = base.get("face") or ""
+        except Exception:
+            pass
+        title = info.get("title") or uname or rid
+        cover = info.get("user_cover") or info.get("keyframe") or face or self.cover
+        playlist = []
+        play_from = "B站直播"
+        if info.get("live_status") == 1:
+            urls = self._play_urls(rid)
+            if urls:
+                playlist = ["原画$%s" % urls[0]]
+                for url in urls:
+                    self.danmu_map[url] = rid
+        vod = {
+            "vod_id": rid,
+            "vod_name": "%s - %s" % (uname, title) if uname else title,
+            "vod_pic": cover,
+            "vod_year": "",
+            "vod_area": info.get("area_name") or "",
+            "vod_remarks": "直播中" if info.get("live_status") == 1 else "未开播",
+            "vod_actor": uname,
+            "vod_content": info.get("description") or title,
+            "vod_play_from": play_from,
+            "vod_play_url": "#".join(playlist),
+        }
+        return {"list": [vod]}
 
-        url = f'{xurl1}/xlive/web-room/v2/index/getRoomPlayInfo?room_id={did}&platform=web&protocol=0,1&format=0,1,2&codec=0,1'
-        detail = requests.get(url=url, headers=headerx)
-        detail.encoding = "utf-8"
-        data = detail.json()
-
-        content = '欢迎观看哔哩直播'
-
-        setup = data['data']['playurl_info']['playurl']['stream']
-
-        nam = 0
-
-        for vod in setup:
-
-            try:
-                host = vod['format'][nam]['codec'][0]['url_info'][1]['host']
-            except (KeyError, IndexError):
-                continue
-
-            base = vod['format'][nam]['codec'][0]['base_url']
-
-            extra = vod['format'][nam]['codec'][0]['url_info'][1]['extra']
-
-            id = host + base + extra
-
-            nam = nam + 1
-
-            namc = f"{nam}号线路"
-
-            bofang = bofang + namc + '$' + id + '#'
-
-        bofang = bofang[:-1]
-
-        xianlu = '哔哩专线'
-
-        videos.append({
-            "vod_id": did,
-            "vod_content": content,
-            "vod_play_from": xianlu,
-            "vod_play_url": bofang
-                     })
-
-        result['list'] = videos
-        return result
+    def _play_urls(self, rid):
+        try:
+            data = self._json(self.api + "/xlive/web-room/v1/playUrl/playUrl", {
+                "cid": rid,
+                "platform": "web",
+                "qn": "10000",
+                "https_url_req": "1",
+            })
+        except Exception:
+            return []
+        if data.get("code") not in (0, None):
+            return []
+        urls = []
+        for item in ((data.get("data") or {}).get("durl") or []):
+            url = item.get("url") or ""
+            if url and url not in urls:
+                urls.append(url)
+        return urls
 
     def playerContent(self, flag, id, vipFlags):
-
-        result = {}
-        result["parse"] = 0
-        result["playUrl"] = ''
-        result["url"] = id
-        result["header"] = headerx
-        return result
-
-    def searchContentPage(self, key, quick, pg):
-        result = {}
-        videos = []
-
-        if pg:
-            page = int(pg)
-        else:
-            page = 1
-
-        url = f'{xurl}/live?keyword={key}&page={str(page)}'
-        detail = requests.get(url=url, headers=headerx)
-        detail.encoding = "utf-8"
-        res = detail.text
-        doc = BeautifulSoup(res, "lxml")
-
-        soups = doc.find_all('div', class_="video-list-item")
-
-        for vod in soups:
-
-            names = vod.find('h3', class_="bili-live-card__info--tit")
-            name = names.text.strip().replace('直播中', '')
-
-            id = names.find('a')['href']
-            id = self.extract_middle_text(id, 'bilibili.com/', '?', 0)
-
-            pic = vod.find('img')['src']
-            if 'http' not in pic:
-                pic = "https:" + pic
-
-            remarks = vod.find('a', class_="bili-live-card__info--uname")
-            remark = remarks.text.strip()
-
-            video = {
-                "vod_id": id,
-                "vod_name": name,
-                "vod_pic": pic,
-                "vod_remarks": remark
-                    }
-            videos.append(video)
-
-        result['list'] = videos
-        result['page'] = pg
-        result['pagecount'] = 9999
-        result['limit'] = 90
-        result['total'] = 999999
+        if not id:
+            return {"parse": 0, "url": "", "header": self.headers}
+        result = {
+            "parse": 0,
+            "url": id,
+            "header": {
+                "User-Agent": self.ua,
+                "Referer": self.host + "/",
+            },
+        }
+        room_id = self.danmu_map.get(id)
+        if room_id:
+            result["danmaku"] = "http://127.0.0.1:9978/proxy?do=bildanmu&room_id=%s" % room_id
         return result
 
     def searchContent(self, key, quick, pg="1"):
-        return self.searchContentPage(key, quick, '1')
+        page = _page_number(pg)
+        keyword = str(key or "").strip()
+        if not keyword:
+            return {"page": page, "pagecount": page, "limit": 0, "total": 0, "list": []}
+        data = {}
+        for attempt in range(2):
+            try:
+                data = self._json(self.search_api, {
+                    "search_type": "live_room",
+                    "keyword": keyword,
+                    "page": str(page),
+                }, headers=self._search_headers())
+            except Exception:
+                data = {}
+            if (data.get("data") or {}).get("result"):
+                break
+            if attempt == 0:
+                time.sleep(0.8)
+        result = (data.get("data") or {}).get("result") or []
+        cards = [self._card(item, keyword) for item in result]
+        cards = [item for item in cards if item]
+        pages = (data.get("data") or {}).get("numPages") or 0
+        return {
+            "page": page,
+            "pagecount": pages or (page + 1 if len(cards) >= 20 else page),
+            "limit": len(cards),
+            "total": (data.get("data") or {}).get("numResults") or len(cards),
+            "list": cards,
+        }
 
-    def localProxy(self, params):
-        if params['type'] == "m3u8":
-            return self.proxyM3u8(params)
-        elif params['type'] == "media":
-            return self.proxyMedia(params)
-        elif params['type'] == "ts":
-            return self.proxyTs(params)
-        return None
+
+_AREA_CACHE = {}
 
 
+def _page_number(value):
+    try:
+        number = int(str(value).strip())
+    except Exception:
+        number = 1
+    return number if number > 0 else 1
 
 
+def _plain(text):
+    return re.sub(r"<[^>]+>", "", str(text or "")).replace("&amp;", "&").strip()
 
 
-
-
+def _count_text(value):
+    try:
+        count = int(value)
+    except Exception:
+        return str(value or "")
+    if count >= 100000000:
+        return "%.0f亿" % (count / 100000000.0)
+    if count >= 10000:
+        return "%.1f万" % (count / 10000.0)
+    return str(count)

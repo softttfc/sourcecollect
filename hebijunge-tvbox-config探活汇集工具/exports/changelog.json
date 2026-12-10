@@ -1,679 +1,533 @@
 {
- "date": "2026-12-09T04:49:52+08:00",
+ "date": "2026-12-10T10:41:37+08:00",
  "baseline_created": false,
  "sites": {
-  "added": 991,
-  "removed": 1233,
-  "modified": 268,
+  "added": 364,
+  "removed": 631,
+  "modified": 485,
   "added_list": [
    {
-    "key": "csp_appys_xiaogui_极乐阁",
-    "name": "极乐阁(M)"
+    "key": "GuangSU",
+    "name": "光速"
    },
    {
-    "key": "bwl87_spider",
-    "name": "阿房影视(SP)"
+    "key": "s087",
+    "name": "茅台资源5·com"
    },
    {
-    "key": "剧猫",
-    "name": "剧猫｜APP"
+    "key": "live134",
+    "name": "如意云"
    },
    {
-    "key": "csp_appys_v1_我爱跟剧",
-    "name": "我爱跟剧(M)"
+    "key": "live109",
+    "name": "虎牙资源采集网采集接口"
    },
    {
-    "key": "cms25",
-    "name": "紫TV"
+    "key": "live140",
+    "name": "✈iKUN(聚)"
    },
    {
-    "key": "高天_drpy_js_量子影视",
-    "name": "🎬 综合·量子"
+    "key": "live110",
+    "name": "茅台资源站采集接口"
    },
    {
-    "key": "csp_xpath_zxzj",
-    "name": "在线之家(XP)"
+    "key": "dr_兔小贝_2",
+    "name": "📚儿童┃启蒙"
    },
    {
-    "key": "东篱_瓜子影视",
-    "name": "🎬 综合·瓜子"
+    "key": "s091",
+    "name": "虎牙资源"
    },
    {
-    "key": "zy_13",
-    "name": "天空资源【绿】"
+    "key": "cms_33f7a8a3",
+    "name": "狼群资源"
    },
    {
-    "key": "cms_feifan",
-    "name": "宝盒|非凡┃资源"
+    "key": "csp_高中",
+    "name": "📚┃高中┃课堂"
    },
    {
-    "key": "csp_xpath_1090ys2",
-    "name": "1090影视(XPMac)"
+    "key": "cms_79d393a8",
+    "name": "魔爪资源"
    },
    {
-    "key": "T4-极光",
-    "name": "影视-极光(T4)"
+    "key": "hpp_jpyy",
+    "name": "金牌影视"
    },
    {
-    "key": "高天_drpy_js_cokemv",
-    "name": "🎬 综合·cokemv"
+    "key": "live115",
+    "name": "豪华资源网采集接口地址"
    },
    {
-    "key": "ffzy5",
-    "name": "非凡影视"
+    "key": "hj4K",
+    "name": "💝分享华界"
    },
    {
-    "key": "csp_音乐现场",
-    "name": "🐞音乐现场"
+    "key": "pb_sbPpDm9G",
+    "name": "pastebin sbPpDm9G(订阅·1225ms)"
    },
    {
-    "key": "泰剧迷",
-    "name": "泰剧迷"
+    "key": "20",
+    "name": "👖Emby"
    },
    {
-    "key": "wencai",
-    "name": "✏️┆文才┆影视"
+    "key": "88js3",
+    "name": "⚽ 88┃看球2"
    },
    {
-    "key": "华为吧",
-    "name": "🏖️华为吧"
+    "key": "csp_Gz360",
+    "name": "рҹҚүв”ғз“ңеӯҗв”ғеҪұи§Ҷ"
    },
    {
-    "key": "Phb.py",
-    "name": "Phb.py"
+    "key": "live046",
+    "name": "淘片资源"
    },
    {
-    "key": "云岫",
-    "name": "☁️┆云岫┆4K"
+    "key": "cms_1857b571",
+    "name": "Ikun资源"
    },
    {
-    "key": "tim_xlzy",
-    "name": "⚡ 新浪秒播 [645ms]"
+    "key": "live133",
+    "name": "非凡"
    },
    {
-    "key": "VIP剧院",
-    "name": "VIP剧院(xml)"
+    "key": "live108",
+    "name": "[105ms|apple] 电影天堂"
    },
    {
-    "key": "光鸭臻影社",
-    "name": "鸭社 • 4K"
+    "key": "cms_d28f0442",
+    "name": "娱乐资源"
    },
    {
-    "key": "tv_pref-007_csp_Bili",
-    "name": "🅱️哔哩哔哩·小盒子"
+    "key": "csp_е°‘е„ҝ",
+    "name": "рҹ“ҡв”ғе°‘е„ҝв”ғж•ҷиӮІ"
    },
    {
-    "key": "csp_appys_v1_暖光影视",
-    "name": "暖光影视(M)"
+    "key": "lovedan",
+    "name": "艾旦资源"
    },
    {
-    "key": "csp_xpath_gimytv",
-    "name": "Gimy(XPath)"
+    "key": "live122",
+    "name": "光速资源站采集接口地址"
    },
    {
-    "key": "csp_xBPQ_番茄影视",
-    "name": "🍅番茄影视"
+    "key": "hpp_hjkk",
+    "name": "韩剧看看"
    },
    {
-    "key": "s09",
-    "name": "艾旦 | 采集"
+    "key": "live138",
+    "name": "西瓜🍉"
    },
    {
-    "key": "csp_xBPQ真不卡",
-    "name": "️真不卡(XBPQ)"
+    "key": "live143",
+    "name": "优质资源库(2)"
    },
    {
-    "key": "my_wwwhaohuazycom",
-    "name": "🎬豪华资源"
+    "key": "cdn_dzzyapi_com_provide_vod",
+    "name": "大众资源采集接口"
    },
    {
-    "key": "csp_appys_xiaogui_海绵影视",
-    "name": "海绵影视(M)"
+    "key": "dr_兔小贝6",
+    "name": "📚儿童┃启蒙5"
    },
    {
-    "key": "高天_drpy_js_凌云影视",
-    "name": "🎬 综合·凌云"
+    "key": "小蜜蜂",
+    "name": "💝分享蜜蜂"
    },
    {
-    "key": "apiwwzytv",
-    "name": "🎬旺旺资源"
+    "key": "资源站-042",
+    "name": "【资源站】色猫资源站"
    },
    {
-    "key": "K影",
-    "name": "K影院┃App"
+    "key": "live093",
+    "name": "aqy"
    },
    {
-    "key": "tv_pref-006_upyunsou",
-    "name": "Up云搜·俊哥"
+    "key": "guangsu2",
+    "name": "🍀光速HTTP"
    },
    {
-    "key": "棉花影视",
-    "name": "棉花影视"
+    "key": "555影视",
+    "name": "💥555影视💥"
    },
    {
-    "key": "csp_xpath_tvci",
-    "name": "大师兄(XPath)"
+    "key": "Mipan",
+    "name": "觅盘|网盘搜索"
    },
    {
-    "key": "最新资源",
-    "name": "最新资源(xml)"
+    "key": "cms_zy_sh0o_cn",
+    "name": "🎬山海资源"
    },
    {
-    "key": "乐奇异",
-    "name": "乐奇异"
+    "key": "live097",
+    "name": "量子影视"
    },
    {
-    "key": "s06",
-    "name": "爱奇艺资源"
+    "key": "cms_a3be390b",
+    "name": "快看资源"
    },
    {
-    "key": "呆呆影视",
-    "name": "呆呆影视"
+    "key": "高清点播2",
+    "name": "高清点播2"
    },
    {
-    "key": "学堂",
-    "name": "💙学堂"
+    "key": "Inliang-044",
+    "name": "【Inliang】红牛资源"
    },
    {
-    "key": "云播影视-2",
-    "name": "云播｜影视"
+    "key": "cms_fdbc5671",
+    "name": "华为资源"
    },
    {
-    "key": "tv_back-017_指南",
-    "name": "指南 • 4K·潇洒"
+    "key": "live137",
+    "name": "无尽资源m3u8"
    },
    {
-    "key": "csp_appys_xiaogui_非凡TV",
-    "name": "非凡TV(搜)"
+    "key": "wzxxcz_e6b4e69c052a",
+    "name": "高清点播"
    },
    {
-    "key": "永乐J",
-    "name": "永乐"
+    "key": "爱听音乐2",
+    "name": "爱听 • 音乐"
    },
    {
-    "key": "csp_appys_v1_追影兔",
-    "name": "追影兔(M)"
+    "key": "Bili_2",
+    "name": "🅱哔哔合集┃弹幕"
    },
    {
-    "key": "HJZhenCai",
-    "name": "🍎花卷┃网盘不卡4K"
+    "key": "live034",
+    "name": "🍀｜天堂｜采集"
    },
    {
-    "key": "csp_appys_xiaogui_迪迪影院",
-    "name": "迪迪影院(M)"
+    "key": "西瓜",
+    "name": "[137ms|zy] 🍏西瓜"
    },
    {
-    "key": "XBPQ_AMD",
-    "name": " ‍🔥AMD|BPQ"
+    "key": "酷客",
+    "name": "🥇酷客丨影视"
    }
   ],
   "removed_list": [
    {
-    "key": "py_158",
-    "name": "[漫]囧"
+    "key": "csp_XYQHiker_兔小窝",
+    "name": "🐰～小窝～兔居"
    },
    {
-    "key": "有声骚麦.py",
-    "name": "💥有声骚麦💥"
+    "key": "csp_biubiu_骚火电影_3",
+    "name": "🔥骚火电影｜月光"
    },
    {
-    "key": "py_142",
-    "name": "[影]韩小圈"
+    "key": "feiborui",
+    "name": "百元电影"
    },
    {
-    "key": "py_136",
-    "name": "[影]采集聚合"
+    "key": "Youtube2",
+    "name": "👉🔥Youtube台灣🎯👈"
    },
    {
-    "key": "py_148",
-    "name": "[影]骚火电影"
+    "key": "5",
+    "name": "侠客影视⑤‖💑"
    },
    {
-    "key": "123TV.py",
-    "name": "💥123TVV💥"
+    "key": "csp_XBiu神馬影院",
+    "name": "✈神馬影院(XB)"
    },
    {
-    "key": "Aries不承担任何风险-南柯影视",
-    "name": "🧭南柯┃影视"
+    "key": "蓝光影院",
+    "name": "蓝光影院"
    },
    {
-    "key": "py_emby.py",
-    "name": "py_emby(py)"
+    "key": "rrss",
+    "name": "💓‍人人｜采集"
    },
    {
-    "key": "nodejs_duoduo",
-    "name": "多多|4K"
+    "key": "csp_XBiu海兔影院",
+    "name": "🇹 海兔影院(XB)"
    },
    {
-    "key": "Fujutv",
-    "name": "😁腐剧┃影视😁"
+    "key": "csp_XBiu廠長影院",
+    "name": "✈廠長影院(XB)"
    },
    {
-    "key": "py_084",
-    "name": "[影]枫叶"
+    "key": "夜貓_蘑菇",
+    "name": "😾蘑菇剧场"
    },
    {
-    "key": "nivod",
-    "name": "(js)泥视频┃墙👑"
+    "key": "Cat_巴士动漫",
+    "name": "🤣巴士┃动漫"
    },
    {
-    "key": "csp11",
-    "name": "🦊粤迷┃港剧"
+    "key": "php_hmezy",
+    "name": "黑木耳克隆(切)"
    },
    {
-    "key": "WexEmby",
-    "name": "🀄️emby┃4K🀄️"
+    "key": "csp_appysv2_佳佳影视",
+    "name": "佳佳影视(萝卜)"
    },
    {
-    "key": "caiji_moduapi_cc",
-    "name": "🎬魔都动漫"
+    "key": "niuniuzy",
+    "name": "牛牛资源"
    },
    {
-    "key": "nodejs_sportaikafei",
-    "name": "咖啡|体育"
-   },
-   {
-    "key": "madou8.py",
-    "name": "💥madou8💥"
-   },
-   {
-    "key": "企鹅体育xp",
-    "name": "🐧大鹅┃体育🌐"
-   },
-   {
-    "key": "Wexxpgtv",
-    "name": "🌺苹果┃秒播🌺"
-   },
-   {
-    "key": "agg_16",
-    "name": "百花资源站"
-   },
-   {
-    "key": "nodejs_jutou",
-    "name": "剧透|4K"
-   },
-   {
-    "key": "py_009",
-    "name": "[书]悦听吧"
-   },
-   {
-    "key": "py_139",
-    "name": "[影]青蛙影视"
-   },
-   {
-    "key": "Aries不承担任何风险-Y3电影",
-    "name": "🇾Y3┃电影"
-   },
-   {
-    "key": "lovemovie",
-    "name": "(js)爱情电影网┃💕"
-   },
-   {
-    "key": "威士影视",
-    "name": "威士影视"
-   },
-   {
-    "key": "py_108",
-    "name": "[影]看剧AI"
-   },
-   {
-    "key": "火狼影院",
-    "name": "❤️火狼影院🎦"
-   },
-   {
-    "key": "py_145",
-    "name": "[影]饭团影视"
-   },
-   {
-    "key": "py_017",
-    "name": "[影]6080影视"
-   },
-   {
-    "key": "nodejs_musicaiqq",
-    "name": "小秋|音乐"
-   },
-   {
-    "key": "文件播放2",
-    "name": "文件播放2"
-   },
-   {
-    "key": "浴火社APP.py",
-    "name": "浴火社APP(py)"
-   },
-   {
-    "key": "sycm",
-    "name": "深液传媒"
-   },
-   {
-    "key": "nodejs_duanjuxingya",
-    "name": "短剧|星芽"
-   },
-   {
-    "key": "哈哈影视",
-    "name": "😄哈哈┃影视"
-   },
-   {
-    "key": "ManJuHongGuo",
-    "name": "🍉漫短┃小红🍉"
-   },
-   {
-    "key": "美食",
-    "name": "🍔美食合集 B站"
-   },
-   {
-    "key": "nodejs_sportaifeiqiu",
-    "name": "飞球|体育"
-   },
-   {
-    "key": "茄子精品.py",
-    "name": "💥茄子精品💥"
-   },
-   {
-    "key": "agg_7",
+    "key": "api_vnzyz_com",
     "name": "越南资源站"
    },
    {
-    "key": "nodejs_manjuhuolong",
-    "name": "漫剧|小龙"
+    "key": "超级精品",
+    "name": "㊙️超级精品"
    },
    {
-    "key": "py_034",
-    "name": "[影]云朵视频"
+    "key": "csp_xbb_乌龟影院",
+    "name": "🍉乌龟影院"
    },
    {
-    "key": "达达龟js",
-    "name": "🐢达达龟┃在线"
+    "key": "无尽网",
+    "name": "🌟无尽wj"
    },
    {
-    "key": "cms_d219b29e",
-    "name": "麒麟资源"
+    "key": "CK采集网",
+    "name": "😰CK采集网"
    },
    {
-    "key": "春盈",
-    "name": "TV直播2"
+    "key": "APP影院",
+    "name": "APP┃影视"
    },
    {
-    "key": "若惜影视.py",
-    "name": "若惜影视(py)"
+    "key": "Mhdy",
+    "name": "🎬猎手┃影视"
    },
    {
-    "key": "nodejs_livetovod",
-    "name": "点播|直播"
+    "key": "csp_XBiuXingChen",
+    "name": "🇹🇼星辰影院(XB)"
    },
    {
-    "key": "skapp.py",
-    "name": "skapp(py)"
+    "key": "koolearn",
+    "name": "新东方课堂"
    },
    {
-    "key": "nodejs_初中课堂",
-    "name": "初中┃课堂"
+    "key": "niketv_spider",
+    "name": "耐客TV"
+   },
+   {
+    "key": "夜貓_4k影视",
+    "name": "😾4K影视"
+   },
+   {
+    "key": "蘑菇影视_2",
+    "name": "🚛蘑菇┃2K｜运输车"
+   },
+   {
+    "key": "编程",
+    "name": "🧒编程┃哔哩"
+   },
+   {
+    "key": "cy_kafei",
+    "name": "咖啡体育"
+   },
+   {
+    "key": "csp_XBiuNIKE",
+    "name": "🇹 Nike影視網(XB)"
+   },
+   {
+    "key": "csp_XYQBiu_短视频",
+    "name": "分享短视频(YXQ)"
+   },
+   {
+    "key": "索尼",
+    "name": "索尼 "
+   },
+   {
+    "key": "cy_tiantang",
+    "name": "天堂4K"
+   },
+   {
+    "key": "suonizy_net",
+    "name": "索尼采集站"
+   },
+   {
+    "key": "csp_app_看剧吧",
+    "name": "🍭看剧吧"
+   },
+   {
+    "key": "csp_appysv2_猫咪影视",
+    "name": "猫咪影视(萝卜)"
+   },
+   {
+    "key": "83视频",
+    "name": "㊙️83视频"
+   },
+   {
+    "key": "baohe_csp_Gz360",
+    "name": "宝盒|瓜子┃零四"
+   },
+   {
+    "key": "xmvm",
+    "name": "🦋 神马影视.py(关梯)"
+   },
+   {
+    "key": "夜貓_zying",
+    "name": "😾追影影视"
+   },
+   {
+    "key": "csp_XBiu唐人街影院COM",
+    "name": "✈唐人街影院COM(XB)"
+   },
+   {
+    "key": "厂长_3",
+    "name": "📔厂长┃无广"
+   },
+   {
+    "key": "激动网",
+    "name": "✨Aries|激动网✨"
+   },
+   {
+    "key": "csp_XBiu小鴨影音TW",
+    "name": "🇹🇼小鴨影音TW(XB)"
+   },
+   {
+    "key": "cy_hanjutv",
+    "name": "韩剧TV"
+   },
+   {
+    "key": "csp_XBiuiKan4K",
+    "name": "🇹 愛看4K影院(XB)"
+   },
+   {
+    "key": "csp_XBiu小宝影院XBYY",
+    "name": "✈小寶影院APP(XB)"
+   },
+   {
+    "key": "短视频_3",
+    "name": "📱┃网红┃美女"
+   },
+   {
+    "key": "csp_XBiu量子影视",
+    "name": "✈量子影视(XB)"
+   },
+   {
+    "key": "baohe_push_agent",
+    "name": "宝盒|推送┃播放"
    }
   ],
   "modified_list": [
    {
-    "key": "if101",
-    "name": "🌟if101",
+    "key": "py_4K_168170e4",
+    "name": "[影视]剧下饭4K",
     "changes": [
      {
       "field": "api",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E5%89%A7%E4%B8%8B%E9%A5%AD4K.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E5%89%A7%E4%B8%8B%E9%A5%AD4K.py"
      }
     ]
    },
    {
-    "key": "黑炮视频",
-    "name": "黑炮视频",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/XBPQ.jar"
-     }
-    ]
-   },
-   {
-    "key": "星空",
-    "name": "星空｜APP",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/43-160s/%E6%BD%87%E6%B4%92/spider.jar",
-      "new": ""
-     }
-    ]
-   },
-   {
-    "key": "欧帝影院",
-    "name": "🔥欧帝影院",
+    "key": "py_52vod_8c91fc22",
+    "name": "[影视]52vod",
     "changes": [
      {
       "field": "api",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B452vod.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B452vod.py"
      }
     ]
    },
    {
-    "key": "推送",
-    "name": "推送",
-    "changes": [
-     {
-      "field": "name",
-      "old": "🛒推送",
-      "new": "推送"
-     },
-     {
-      "field": "jar",
-      "old": "https://agit.ai/wzs1973/test/raw/branch/master/jar/0925.jar;md5;0E705BB970B09245B190D01F3A5EE792",
-      "new": "https://dxawi.github.io/1/jar/cs.jar;md5;5a7488362fc669c8f3e41dd094884948"
-     }
-    ]
-   },
-   {
-    "key": "DongPian",
-    "name": "🍂┃懂片┃秒播",
+    "key": "csp_盒子",
+    "name": "码上👓玉-🍁┃电盒┃2K",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/178-28s/jar/1/spider.jar",
-      "new": "./deps/auto/211-28s/jar/1/spider.jar"
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓玉/H.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓玉/H.jar"
      }
     ]
    },
    {
-    "key": "insta直播",
-    "name": "insta直播",
+    "key": "csp_appysv2_三日影院",
+    "name": "三日影院(萝卜)",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/xyqxbpq.jar"
+      "old": "",
+      "new": "http://mao.laigc.com/bc.jar"
      }
     ]
    },
    {
-    "key": "drpy_js_飞云[V2]",
-    "name": "影视 | 飞云[V2][js]",
+    "key": "py_src_7bbb8c3f",
+    "name": "[影视]影牛影视",
     "changes": [
      {
       "field": "api",
-      "old": "./deps/auto/32-243s/lib/drpy2.min.js",
-      "new": "./deps/auto/26-243s/lib/drpy2.min.js"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/32-243s/f.jar",
-      "new": "./deps/auto/26-243s/f.jar"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E5%BD%B1%E7%89%9B%E5%BD%B1%E8%A7%86.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E5%BD%B1%E7%89%9B%E5%BD%B1%E8%A7%86.py"
      }
     ]
    },
    {
-    "key": "领头羊",
-    "name": "领头羊",
+    "key": "csp_XYQHiker_厂长影视",
+    "name": "码上👓香-厂长影视(XYQH)",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/XBPQ.jar"
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
      }
     ]
    },
    {
-    "key": "AV帝国",
-    "name": "㊙️AV帝国",
+    "key": "鹤雪",
+    "name": "鹤雪｜APP",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/XBPQ.jar"
+      "old": "./deps/auto/34-160s/%E6%BD%87%E6%B4%92/spider.jar",
+      "new": "./deps/auto/41-160s/%E6%BD%87%E6%B4%92/spider.jar"
      }
     ]
    },
    {
-    "key": "瑞奇",
-    "name": "瑞奇｜APP",
+    "key": "csp_XYQHiker_Vidhub视频库",
+    "name": "码上👓香-🎥Vidhub视频库(XYQH)",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/43-160s/%E6%BD%87%E6%B4%92/spider.jar",
-      "new": ""
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
      }
     ]
    },
    {
-    "key": "八天",
-    "name": "八天丨APP",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/43-160s/%E6%BD%87%E6%B4%92/spider.jar",
-      "new": ""
-     }
-    ]
-   },
-   {
-    "key": "猫南瓜",
-    "name": "南瓜[cat]",
+    "key": "py_APP_2bf757d7",
+    "name": "[影视]APP影院",
     "changes": [
      {
       "field": "api",
-      "old": "./deps/auto/32-243s/lib/猫南瓜.js",
-      "new": "./deps/auto/26-243s/lib/猫南瓜.js"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/32-243s/f.jar",
-      "new": "./deps/auto/26-243s/f.jar"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5DAPP%E5%BD%B1%E9%99%A2.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5DAPP%E5%BD%B1%E9%99%A2.py"
      }
     ]
    },
    {
-    "key": "夜貓_saohuo",
-    "name": "😾骚火影视",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar"
-     }
-    ]
-   },
-   {
-    "key": "夜貓_蘑菇",
-    "name": "😾蘑菇剧场",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar"
-     }
-    ]
-   },
-   {
-    "key": "taiee96",
-    "name": "宝盒|极速┃零一",
-    "changes": [
-     {
-      "field": "name",
-      "old": "极速┃零一",
-      "new": "宝盒|极速┃零一"
-     }
-    ]
-   },
-   {
-    "key": "夜貓_drpy_ol",
-    "name": "🛫欧乐影视(墙外)",
+    "key": "py_src_52c9349f",
+    "name": "[影视]星辰影院",
     "changes": [
      {
       "field": "api",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E6%98%9F%E8%BE%B0%E5%BD%B1%E9%99%A2.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E6%98%9F%E8%BE%B0%E5%BD%B1%E9%99%A2.py"
      }
     ]
    },
    {
-    "key": "吉米",
-    "name": "吉米｜APP",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/43-160s/%E6%BD%87%E6%B4%92/spider.jar",
-      "new": ""
-     }
-    ]
-   },
-   {
-    "key": "企鹅xp",
-    "name": "🐧鹅鹅┃体育",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "https://fs-im-kefu.7moor-fs1.com/ly/4d2c3f00-7d4c-11e5-af15-41bf63ae4ea0/1725272748516/fan.txt;md5;8b9bad173e91b9ab82fddb7d4390b73a",
-      "new": "https://fs-im-kefu.7moor-fs1.com/ly/4d2c3f00-7d4c-11e5-af15-41bf63ae4ea0/1726760091321/fan.txt;md5;050512c9db356ad449af9d37dde8c5f0"
-     }
-    ]
-   },
-   {
-    "key": "drpy_js_EMO蓝光[V2]",
-    "name": "影视 | EMO蓝光[V2][js]",
+    "key": "py_src_ee8c742f",
+    "name": "[影视]酷客影院",
     "changes": [
      {
       "field": "api",
-      "old": "./deps/auto/32-243s/lib/drpy2.min.js",
-      "new": "./deps/auto/26-243s/lib/drpy2.min.js"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/32-243s/f.jar",
-      "new": "./deps/auto/26-243s/f.jar"
-     }
-    ]
-   },
-   {
-    "key": "suonizy_net",
-    "name": "索尼采集站",
-    "changes": [
-     {
-      "field": "name",
-      "old": "🎬索尼资源",
-      "new": "索尼采集站"
-     },
-     {
-      "field": "api",
-      "old": "https://suoniapi.com/api.php/provide/vod",
-      "new": "https://suonizy.net/api.php/provide/vod/"
-     }
-    ]
-   },
-   {
-    "key": "ikanbotsq",
-    "name": "🈵爱看机器人sq",
-    "changes": [
-     {
-      "field": "api",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E9%85%B7%E5%AE%A2%E5%BD%B1%E9%99%A2.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E9%85%B7%E5%AE%A2%E5%BD%B1%E9%99%A2.py"
      }
     ]
    },
@@ -683,46 +537,266 @@
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/114-64s/github.com/FongMi/CatVodSpider/raw/main/jar/custom_spider.jar",
-      "new": "./deps/localized/270968d0d2-custom_spider.jar"
+      "old": "./deps/auto/110-64s/github.com/FongMi/CatVodSpider/raw/main/jar/custom_spider.jar",
+      "new": "./deps/auto/118-64s/github.com/FongMi/CatVodSpider/raw/main/jar/custom_spider.jar"
      }
     ]
    },
    {
-    "key": "csp_xpath_94sm",
-    "name": "94神马(XPath)",
-    "changes": [
-     {
-      "field": "name",
-      "old": "94神马(XP)",
-      "new": "94神马(XPath)"
-     },
-     {
-      "field": "jar",
-      "old": "https://tangsan99999.github.io/jar/custom_spider.jar;md5;98a6d241643db3880fe0e7c6e5e8fd4e",
-      "new": "https://gitee.com/CCSHCoder/CatVodTVSpider/raw/master/jar/custom_spider.jar"
-     }
-    ]
-   },
-   {
-    "key": "夜貓_黑狐",
-    "name": "😾黑狐影视",
+    "key": "csp_XYQHiker_歪片星球",
+    "name": "码上👓香-歪片星球(XYQH)",
     "changes": [
      {
       "field": "jar",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar"
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
      }
     ]
    },
    {
-    "key": "UM电影[V2]",
-    "name": "UM电影[V2]🏆索尼",
+    "key": "drpy_js_4KHDR[磁]",
+    "name": "磁力 | 4KHDR[磁][js]",
     "changes": [
      {
       "field": "api",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js"
+      "old": "./deps/auto/23-243s/lib/drpy2.min.js",
+      "new": "./deps/auto/32-243s/lib/drpy2.min.js"
+     },
+     {
+      "field": "jar",
+      "old": "./deps/auto/23-243s/f.jar",
+      "new": "./deps/auto/32-243s/f.jar"
+     }
+    ]
+   },
+   {
+    "key": "csp_XYQHiker_MayiTube",
+    "name": "码上👓香-MayiTube(XYQH)",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
+     }
+    ]
+   },
+   {
+    "key": "csp_17看球",
+    "name": "码上👓多-⚽┃一起┃直播",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓多/main.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓多/main.jar"
+     }
+    ]
+   },
+   {
+    "key": "py_src_e7efb550",
+    "name": "[影视]追影影视",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E8%BF%BD%E5%BD%B1%E5%BD%B1%E8%A7%86.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E8%BF%BD%E5%BD%B1%E5%BD%B1%E8%A7%86.py"
+     }
+    ]
+   },
+   {
+    "key": "py_src_b67d6f51",
+    "name": "[影视]橘汁",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E6%A9%98%E6%B1%81.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E6%A9%98%E6%B1%81.py"
+     }
+    ]
+   },
+   {
+    "key": "仓鼠2",
+    "name": "🐨仓鼠┃小米",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/162-36s/%E5%B0%8F%E7%B1%B3/spider.jar",
+      "new": "./deps/auto/166-36s/%E5%B0%8F%E7%B1%B3/spider.jar"
+     }
+    ]
+   },
+   {
+    "key": "csp_XYQHiker_量子影视",
+    "name": "码上👓香-量子影视(HM2)",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
+     }
+    ]
+   },
+   {
+    "key": "Tg|豆瓣",
+    "name": "🔍Tg豆瓣┃刷新一下源才能出来",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/95-78s/%E5%8D%97%E9%A3%8E/spider.jar",
+      "new": "./deps/auto/104-78s/%E5%8D%97%E9%A3%8E/spider.jar"
+     }
+    ]
+   },
+   {
+    "key": "csp_Jiaozi",
+    "name": "🥣饺子",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/95-78s/%E5%8D%97%E9%A3%8E/spider.jar",
+      "new": "./deps/auto/104-78s/%E5%8D%97%E9%A3%8E/spider.jar"
+     }
+    ]
+   },
+   {
+    "key": "py_src_e3e6b9aa",
+    "name": "[影视]咕噜",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E5%92%95%E5%99%9C.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E5%92%95%E5%99%9C.py"
+     }
+    ]
+   },
+   {
+    "key": "py_src_93aef25c",
+    "name": "[影视]独播库",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E7%8B%AC%E6%92%AD%E5%BA%93.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E7%8B%AC%E6%92%AD%E5%BA%93.py"
+     }
+    ]
+   },
+   {
+    "key": "csp_appysv2_百淘影视",
+    "name": "百淘影视(萝卜)",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "",
+      "new": "http://mao.laigc.com/bc.jar"
+     }
+    ]
+   },
+   {
+    "key": "QINGYING",
+    "name": "清影|网盘",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/39-152s/pg.jar",
+      "new": "./deps/auto/47-152s/pg.jar"
+     }
+    ]
+   },
+   {
+    "key": "csp_XBiubiu_Nike影视",
+    "name": "🌹Nike影视",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/27-214s/Pizazz/tvbox/-/raw/main/danmu.jar",
+      "new": "https://agit.ai/wzs1973/test/raw/branch/master/jar/999.png;md5;3E92F56BD34DBC49F26EBCE77B845255"
+     }
+    ]
+   },
+   {
+    "key": "穷电影",
+    "name": "穷电影",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/39-152s/jar/XBPQ.jar",
+      "new": "./deps/auto/47-152s/jar/XBPQ.jar"
+     }
+    ]
+   },
+   {
+    "key": "HuBanYPanCms",
+    "name": "💖┃虎斑┃4K💖",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/176-28s/jar/1/spider.jar",
+      "new": "./deps/auto/179-28s/jar/1/spider.jar"
+     }
+    ]
+   },
+   {
+    "key": "py_src_7980008a",
+    "name": "[影视]飞快影视",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E9%A3%9E%E5%BF%AB%E5%BD%B1%E8%A7%86.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E9%A3%9E%E5%BF%AB%E5%BD%B1%E8%A7%86.py"
+     }
+    ]
+   },
+   {
+    "key": "csp_appysv2_群鑫影视",
+    "name": "群鑫影视(萝卜)",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "",
+      "new": "http://mao.laigc.com/bc.jar"
+     }
+    ]
+   },
+   {
+    "key": "csp_XYQHiker_555影视",
+    "name": "码上👓香-555影视(XYQH)",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
+     }
+    ]
+   },
+   {
+    "key": "识字",
+    "name": "🧒识字┃儿童",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "https://cdn.jsdmirror.com/gh/1539971456/ys-tvbox@main/jar/ay_spider.jar;md5;8edbe42c55d01de6e0c73df88eaebe3a",
+      "new": "./deps/auto/77-106s/%E6%AC%A7%E6%AD%8C/spider.jar"
+     }
+    ]
+   },
+   {
+    "key": "py_src_6b148ace",
+    "name": "[影视]农民影视",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E5%86%9C%E6%B0%91%E5%BD%B1%E8%A7%86.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%5B%E5%BD%B1%E8%A7%86%5D%E5%86%9C%E6%B0%91%E5%BD%B1%E8%A7%86.py"
+     }
+    ]
+   },
+   {
+    "key": "地理",
+    "name": "🧒地理┃哔哩",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "https://cdn.jsdmirror.com/gh/1539971456/ys-tvbox@main/jar/ay_spider.jar;md5;8edbe42c55d01de6e0c73df88eaebe3a",
+      "new": "./deps/auto/77-106s/%E6%AC%A7%E6%AD%8C/spider.jar"
      }
     ]
    },
@@ -732,306 +806,187 @@
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/75-106s/%E6%AC%A7%E6%AD%8C/jars/养生堂.jar",
-      "new": ""
+      "old": "./deps/auto/68-106s/%E6%AC%A7%E6%AD%8C/jars/养生堂.jar",
+      "new": "./deps/auto/77-106s/%E6%AC%A7%E6%AD%8C/jars/养生堂.jar"
      }
     ]
    },
    {
-    "key": "思维",
-    "name": "🧒思维┃儿童",
+    "key": "WOSS",
+    "name": "玩偶叔叔",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/75-106s/%E6%AC%A7%E6%AD%8C/spider.jar",
-      "new": ""
+      "old": "./deps/auto/39-152s/pg.jar",
+      "new": "./deps/auto/47-152s/pg.jar"
      }
     ]
    },
    {
-    "key": "拼音",
-    "name": "🧒拼音┃儿童",
+    "key": "csp_appysv2_蜗牛动漫",
+    "name": "蜗牛动漫(萝卜)",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/75-106s/%E6%AC%A7%E6%AD%8C/spider.jar",
-      "new": ""
+      "old": "",
+      "new": "http://mao.laigc.com/bc.jar"
      }
     ]
    },
    {
-    "key": "狂人",
-    "name": "狂人丨APP",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/43-160s/%E6%BD%87%E6%B4%92/spider.jar",
-      "new": ""
-     }
-    ]
-   },
-   {
-    "key": "mac_zymiao",
-    "name": "宝盒|追影┃猫猫",
-    "changes": [
-     {
-      "field": "name",
-      "old": "追影┃猫猫",
-      "new": "宝盒|追影┃猫猫"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/103-77s/KYSY1/dyy/raw/master/BH1116.jar",
-      "new": "./deps/auto/8-666s/KYSY1/dyy/raw/master/BH1116.jar"
-     }
-    ]
-   },
-   {
-    "key": "夜貓_csp_aote",
-    "name": "😾奥特影视",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/Xymz.jar"
-     }
-    ]
-   },
-   {
-    "key": "猫在线之家",
-    "name": "在线之家[cat]",
+    "key": "道长直播2点播",
+    "name": "电视 | 直播[js]",
     "changes": [
      {
       "field": "api",
-      "old": "./deps/auto/32-243s/lib/猫在线之家.js",
-      "new": "./deps/auto/26-243s/lib/猫在线之家.js"
+      "old": "./deps/auto/23-243s/lib/live2cms.js",
+      "new": "./deps/auto/32-243s/lib/live2cms.js"
      },
      {
       "field": "jar",
-      "old": "./deps/auto/32-243s/f.jar",
-      "new": "./deps/auto/26-243s/f.jar"
+      "old": "./deps/auto/23-243s/f.jar",
+      "new": "./deps/auto/32-243s/f.jar"
      }
     ]
    },
    {
-    "key": "drpy_js_创艺影视[V2]",
-    "name": "影视 | 创艺影视[V2][js]",
+    "key": "py_src_8677347b",
+    "name": "[影视]多聚",
     "changes": [
      {
       "field": "api",
-      "old": "./deps/auto/32-243s/lib/drpy2.min.js",
-      "new": "./deps/auto/26-243s/lib/drpy2.min.js"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/32-243s/f.jar",
-      "new": "./deps/auto/26-243s/f.jar"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E5%A4%9A%E8%81%9A.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E5%A4%9A%E8%81%9A.py"
      }
     ]
    },
    {
-    "key": "JianSou",
-    "name": "💖┃简搜┃4K💖",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/178-28s/jar/1/spider.jar",
-      "new": "./deps/auto/211-28s/jar/1/spider.jar"
-     }
-    ]
-   },
-   {
-    "key": "比卡",
-    "name": "比卡",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/xyqxbpq.jar"
-     }
-    ]
-   },
-   {
-    "key": "咪咪女孩",
-    "name": "㊙️咪咪女孩",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/xyqxbpq.jar"
-     }
-    ]
-   },
-   {
-    "key": "mac_mtyy7",
-    "name": "宝盒|麦田┃网页",
-    "changes": [
-     {
-      "field": "name",
-      "old": "麦田┃网页",
-      "new": "宝盒|麦田┃网页"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/103-77s/KYSY1/dyy/raw/master/BH1116.jar",
-      "new": "./deps/auto/8-666s/KYSY1/dyy/raw/master/BH1116.jar"
-     }
-    ]
-   },
-   {
-    "key": "941",
-    "name": "㊙️┃941c",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/xyqxbpq.jar"
-     }
-    ]
-   },
-   {
-    "key": "55视频",
-    "name": "✨Aries|55视频✨",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/xyqxbpq.jar"
-     }
-    ]
-   },
-   {
-    "key": "AppRJ",
-    "name": "⚡秒播┃1080P",
-    "changes": [
-     {
-      "field": "name",
-      "old": "🍂┃热播┃高清",
-      "new": "⚡秒播┃1080P"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/178-28s/jar/1/spider.jar",
-      "new": ""
-     }
-    ]
-   },
-   {
-    "key": "淘精岁月",
-    "name": "㊙️淘精岁月",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/xyqxbpq.jar"
-     }
-    ]
-   },
-   {
-    "key": "影视影视",
-    "name": "🅰影视┃哔哩",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/75-106s/%E6%AC%A7%E6%AD%8C/spider.jar",
-      "new": ""
-     }
-    ]
-   },
-   {
-    "key": "魔法少女",
-    "name": "㊙️魔法少女",
-    "changes": [
-     {
-      "field": "jar",
-      "old": "./deps/auto/38-201s/tvbox/%E6%B1%9F%E6%B9%96/jar/yt.jar",
-      "new": "./deps/auto/34-189s/heads/main/lib/xyqxbpq.jar"
-     }
-    ]
-   },
-   {
-    "key": "Sso",
-    "name": "🐌盘他┃三盘",
-    "changes": [
-     {
-      "field": "name",
-      "old": "盘他┃三盘",
-      "new": "🐌盘他┃三盘"
-     },
-     {
-      "field": "jar",
-      "old": "./deps/auto/70-109s/fan.jar",
-      "new": "https://fs-im-kefu.7moor-fs1.com/ly/4d2c3f00-7d4c-11e5-af15-41bf63ae4ea0/1726760091321/fan.txt;md5;050512c9db356ad449af9d37dde8c5f0"
-     }
-    ]
-   },
-   {
-    "key": "宝片[V2]",
-    "name": "宝片[V2]🏆种子",
+    "key": "py_2_a63b9be4",
+    "name": "[影视]多多影视2",
     "changes": [
      {
       "field": "api",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js"
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E5%A4%9A%E5%A4%9A%E5%BD%B1%E8%A7%862.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E5%A4%9A%E5%A4%9A%E5%BD%B1%E8%A7%862.py"
      }
     ]
    },
    {
-    "key": "✨皮皮妖影视✨",
-    "name": "✨皮皮妖|影视✨",
+    "key": "剧踪",
+    "name": "🥇剧踪丨影视",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/155-41s/HTB/PG/jar/xbpq.jar",
-      "new": ""
+      "old": "",
+      "new": "./deps/auto/66-124s/Supprise0901/api/blob/main/baxian.jar"
      }
     ]
    },
    {
-    "key": "ikanbot3",
-    "name": "爱看机器人3",
+    "key": "s_85f1e8379e",
+    "name": "👁️WebDav┃DIY👁️",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/59-114s/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg",
+      "new": "./deps/auto/70-114s/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg"
+     }
+    ]
+   },
+   {
+    "key": "drpy_js_磁力熊",
+    "name": "磁力熊[js]|索引",
     "changes": [
      {
       "field": "api",
-      "old": "https://github.boringhex.top/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js",
-      "new": "https://githubproxy.cc/https://raw.githubusercontent.com/sqspot/tac/main/lib/drpy2.min.js"
+      "old": "./deps/auto/69-106s/PG/lib/drpy2.min.js",
+      "new": "./deps/auto/78-106s/PG/lib/drpy2.min.js"
+     },
+     {
+      "field": "jar",
+      "old": "./deps/auto/69-106s/PG/pg.jar",
+      "new": "./deps/auto/78-106s/PG/pg.jar"
      }
     ]
    },
    {
-    "key": "s_c1c8c6cbf5",
-    "name": "💓Emby001┃4K💓",
+    "key": "✨黑猫AV✨",
+    "name": "✨黑猫AV✨",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/68-115s/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg",
-      "new": "./deps/auto/70-115s/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg"
+      "old": "./deps/auto/153-41s/HTB/PG/jar/xyqxbpq.jar",
+      "new": "./deps/auto/159-41s/HTB/PG/jar/xyqxbpq.jar"
      }
     ]
    },
    {
-    "key": "️小学",
-    "name": "🅰️小学┃哔哩",
+    "key": "csp_XYQBiu_花猫TV",
+    "name": "码上👓香-🐱花猫TV(XYQ)",
     "changes": [
      {
       "field": "jar",
-      "old": "./deps/auto/75-106s/%E6%AC%A7%E6%AD%8C/spider.jar",
-      "new": ""
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
+     }
+    ]
+   },
+   {
+    "key": "云速",
+    "name": "☁️云速┃影视",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/162-36s/%E5%B0%8F%E7%B1%B3/spider.jar",
+      "new": "./deps/auto/166-36s/%E5%B0%8F%E7%B1%B3/spider.jar"
+     }
+    ]
+   },
+   {
+    "key": "py_src_1b48f10c",
+    "name": "[影视]爱电影",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E7%88%B1%E7%94%B5%E5%BD%B1.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E5%BD%B1%E8%A7%86/%E1%B5%80%E2%81%B4%E7%88%B1%E7%94%B5%E5%BD%B1.py"
+     }
+    ]
+   },
+   {
+    "key": "py_src_8c980e7e",
+    "name": "[短剧]黄果",
+    "changes": [
+     {
+      "field": "api",
+      "old": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E7%9F%AD%E5%89%A7/%E9%BB%84%E6%9E%9C.py",
+      "new": "https://github.boringhex.top/https://raw.githubusercontent.com/zc1230/tvbox-py/main/sources/%E7%9F%AD%E5%89%A7/%E9%BB%84%E6%9E%9C.py"
+     }
+    ]
+   },
+   {
+    "key": "csp_XYQBiu_骚火电影VIP",
+    "name": "码上👓香-骚火电影VIP✈️(XYQ)",
+    "changes": [
+     {
+      "field": "jar",
+      "old": "./deps/auto/12-427s/box/tm/sites/码上👓香/XYQ.jar",
+      "new": "./deps/auto/12-427s/2311/sites/码上👓香/XYQ.jar"
      }
     ]
    }
   ]
  },
  "lives": {
-  "added": 102,
-  "removed": 144
+  "added": 35,
+  "removed": 104
  },
  "quality": {
-  "searchable_prev": 3790,
-  "searchable_curr": 3458,
-  "searchable_delta": -332,
-  "avg_speed_ms_prev": 879.1,
-  "avg_speed_ms_curr": 865.6,
-  "avg_speed_delta": -13.5
+  "searchable_prev": 3644,
+  "searchable_curr": 3370,
+  "searchable_delta": -274,
+  "avg_speed_ms_prev": 860.9,
+  "avg_speed_ms_curr": 871.3,
+  "avg_speed_delta": 10.399999999999977
  }
 }

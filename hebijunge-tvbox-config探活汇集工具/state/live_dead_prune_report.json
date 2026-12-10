@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-09 04:49:52",
+ "generated_at": "2026-12-10 10:41:36",
  "action": "pruned",
- "db_total": 1205,
- "db_dead": 36,
+ "db_total": 1248,
+ "db_dead": 35,
  "buckets": {
-  "direct": 34,
+  "direct": 33,
   "gh": 2
  },
  "local_kept": 0,
@@ -17,7 +17,6 @@
   "http://iptv.4666888.xyz/FYTV.m3u",
   "http://iptv.4666888.xyz/FYTV.txt",
   "http://live.nctv.top/x.txt",
-  "http://nn.7x9d.cn/xz/yy.php",
   "http://ygbh.cc.cd/bhzb.php",
   "https://0701.tv1288.xyz/m3u",
   "https://cdn.jsdelivr.net/gh/MemoryCollection/IPTV@main/itvlist.txt",
@@ -47,7 +46,7 @@
   "https://tv.tmxk.kdns.fr/yplrnuc7",
   "https://xiaowugui-1300282608.cos.ap-beijing.myqcloud.com/live.txt"
  ],
- "product_hit": 24,
- "ratio": 0.0476,
- "pruned_in_products": 66
+ "product_hit": 17,
+ "ratio": 0.0367,
+ "pruned_in_products": 46
 }

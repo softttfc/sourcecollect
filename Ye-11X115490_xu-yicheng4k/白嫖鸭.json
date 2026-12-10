@@ -3,7 +3,7 @@
         {
             "name": "白嫖鸭",
             "type": 1,
-            "url": "https://niubi.69mini.com/api?key=a8aedfa1837e55e413d615246ee1af91&url=",
+            "url": "呆逼",
             "ext": {
                 "flag": [
                     "qq",
@@ -15,38 +15,9 @@
                     "优酷",
                     "mgtv",
                     "芒果",
-                    "bilibili",
-                    "YuMi-vip"
+                    "bilibili"
                 ]
             }
-        }
-    ],
-    "sites": [
-{
-      "key": "qq",
-      "name": "腾讯视频",
-      "playerType": 2,
-      "type": 3,
-      "api": "https://aaa.69mini.com/store/drpy_libs/drpy2.min.js",
-      "ext": "https://app.69mini.com/js/qq.js"
-    },
-        {
-            "key": "mg",
-            "name": "芒果视频",
-            "type": 3,
-            "api": "https://aaa.69mini.com/store/drpy_libs/drpy2.min.js",
-            "ext": "https://app.69mini.com/js/mg.js"
-        },
-        {
-          "key": "柠檬",
-          "name": "柠檬视频",
-          "type": 3,
-          "api": "csp_Nmvod",
-          "playerType": 2,
-          "changeable": 1,
-          "jar": "https://gitee.com/tianwikeji/jar/raw/master/柠檬.jar",
-          "ext": "7lj763gg402i7942503g839jg74h8h88highi40799jh6i6k454419l0l5184k0g549h0kg2i01i838i2h42g891lgg1"
-        
         }
     ],
     "ijk": [
@@ -375,6 +346,47 @@
             "script": [
                 "document.getElementsByClassName('swal-button swal-button--confirm')[0].click()"
             ]
+        }
+    ],    
+    "sites": [
+    {
+      "key": "白嫖鸭szx",
+      "name": "白嫖鸭鸭",
+      "playerType": 2,
+      "type": 3,
+      "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_szx.py"
+    },
+        {
+      "key": "白嫖鸭cj",
+      "name": "白嫖鸭子",
+      "playerType": 2,
+      "type": 3,
+      "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_cj.py"
+    },
+    {
+      "key": "白嫖鸭ht",
+      "name": "白嫖鸭王",
+      "playerType": 2,
+      "type": 3,
+      "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_ht.py"
+    },
+        {
+      "key": "白嫖鸭wp",
+      "name": "白嫖鸭盘",
+      "playerType": 2,
+      "type": 3,
+      "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_wp.py
+    },
+        {
+          "key": "柠檬",
+          "name": "柠檬视频",
+          "type": 3,
+          "api": "csp_Nmvod",
+          "playerType": 2,
+          "changeable": 1,
+          "jar": "https://gitee.com/tianwikeji/jar/raw/master/柠檬.jar",
+          "ext": "7lj763gg402i7942503g839jg74h8h88highi40799jh6i6k454419l0l5184k0g549h0kg2i01i838i2h42g891lgg1"
+        
         }
     ],
     "flags": [

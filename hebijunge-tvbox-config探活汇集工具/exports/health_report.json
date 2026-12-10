@@ -1,92 +1,97 @@
 {
- "generated_at": "2026-12-09T04:49:52",
+ "generated_at": "2026-12-10T10:41:37",
  "is_baseline": false,
  "vod": {
-  "total": 6235,
+  "total": 7148,
   "summary": {
-   "healthy": 171,
-   "degraded": 1497,
-   "unknown": 4136,
+   "healthy": 175,
+   "degraded": 1498,
+   "unknown": 5044,
    "dead": 431
   },
   "new": [
    {
-    "key": "09蓝光影视",
-    "name": "09蓝光影视",
+    "key": "live090",
+    "name": "金鹰影视",
     "health": "unknown"
    },
    {
-    "key": "8k影视",
-    "name": "8k影视",
+    "key": "live122",
+    "name": "光速资源站采集接口地址",
     "health": "unknown"
    },
    {
-    "key": "喵派对蓝光",
-    "name": "喵派对蓝光",
+    "key": "live119",
+    "name": "爱坤联盟资源网采集接口",
     "health": "unknown"
    },
    {
-    "key": "苗点蓝光",
-    "name": "苗点蓝光",
+    "key": "live100",
+    "name": "大众资源",
     "health": "unknown"
    },
    {
-    "key": "豪华",
-    "name": "🌅豪华hh",
-    "health": "healthy"
+    "key": "HongNiu",
+    "name": "红牛资源",
+    "health": "unknown"
    },
    {
-    "key": "虎牙-4",
-    "name": "[137ms|zy] 🍏虎牙",
-    "health": "healthy"
+    "key": "live116",
+    "name": "丫丫资源网采集接口",
+    "health": "unknown"
    },
    {
-    "key": "黑料-2",
-    "name": "[137ms|zy] 🍊黑料",
-    "health": "degraded"
+    "key": "live047",
+    "name": "🚀 U酷秒播 [150ms]",
+    "health": "unknown"
    },
    {
-    "key": "金鹰影视e",
-    "name": "😰金鹰影视",
-    "health": "healthy"
+    "key": "GuangSU",
+    "name": "光速",
+    "health": "unknown"
    },
    {
-    "key": "77791ef659e8282af587e24e7b0c18a5",
-    "name": "33-墨斗",
-    "health": "healthy"
+    "key": "live135",
+    "name": "红牛云",
+    "health": "unknown"
    },
    {
-    "key": "heimuer",
-    "name": "虎牙",
-    "health": "degraded"
+    "key": "s015",
+    "name": "OK资源库·cc",
+    "health": "unknown"
    },
    {
-    "key": "360-4",
-    "name": "[137ms|zy] 🍏360",
-    "health": "healthy"
+    "key": "live144",
+    "name": "59-闪电",
+    "health": "unknown"
    },
    {
-    "key": "73b5c89acc8a7c24118857fc514e9218",
-    "name": "6-非凡",
-    "health": "degraded"
+    "key": "live142",
+    "name": "🏆红牛hn",
+    "health": "unknown"
    },
    {
-    "key": "guangsu2",
-    "name": "🍀光速HTTP",
-    "health": "degraded"
+    "key": "live127",
+    "name": "🌟无尽wj",
+    "health": "unknown"
    },
    {
-    "key": "4d6422f0a2bc81fc9606ecc2d97208eb",
-    "name": "8-非凡",
-    "health": "degraded"
+    "key": "live088",
+    "name": "站点(2)",
+    "health": "unknown"
    },
    {
-    "key": "hongniu",
-    "name": "🐂 红牛",
-    "health": "degraded"
+    "key": "live147",
+    "name": "电影天堂",
+    "health": "unknown"
    }
   ],
-  "gone": [],
+  "gone": [
+   {
+    "key": "电视家",
+    "name": "电视家(聚)"
+   }
+  ],
   "down": [
    {
     "key": "иӮҘзҢ«",
@@ -272,101 +277,61 @@
    }
   ],
   "counts": {
-   "new": 443,
-   "gone": 0,
+   "new": 187,
+   "gone": 1,
    "down": 74,
    "recovered": 21
   }
  },
  "live": {
-  "total": 1205,
+  "total": 1248,
   "summary": {
-   "degraded": 494,
-   "healthy": 290,
-   "unknown": 385,
-   "dead": 36
+   "degraded": 512,
+   "healthy": 303,
+   "unknown": 398,
+   "dead": 35
   },
   "counts": {
-   "new": 49,
+   "new": 7,
    "gone": 0,
    "down": 0,
    "recovered": 0
   },
   "new": [
    {
-    "key": "https://ghfast.top/https://raw.githubusercontent.com/yuanwangokk-1/TV-BOX/main/纯福利/live/mmhy.zzong6599.workers.dev",
-    "name": "全部",
-    "health": "unknown"
-   },
-   {
-    "key": "https://iptv-org.github.io/iptv/countries/tw.m3u",
-    "name": "台灣 公開直播",
-    "health": "healthy"
-   },
-   {
-    "key": "https://iptv-org.github.io/iptv/countries/hk.m3u",
-    "name": "香港 公開直播",
-    "health": "healthy"
-   },
-   {
-    "key": "https://iptv-org.github.io/iptv/countries/cn.m3u",
-    "name": "iptv-org CN",
-    "health": "healthy"
-   },
-   {
-    "key": "https://iptv-org.github.io/iptv/countries/jp.m3u",
-    "name": "日本 公開直播",
-    "health": "healthy"
-   },
-   {
-    "key": "https://iptv-org.github.io/iptv/countries/kr.m3u",
-    "name": "韓國 公開直播",
-    "health": "healthy"
-   },
-   {
-    "key": "https://iptv-org.github.io/iptv/countries/us.m3u",
-    "name": "美國 公開直播",
-    "health": "healthy"
-   },
-   {
-    "key": "https://iptv-org.github.io/iptv/countries/uk.m3u",
-    "name": "英國 公開直播",
-    "health": "healthy"
-   },
-   {
-    "key": "https://githubproxy.cc/https://raw.githubusercontent.com/mytv2026/ysc-config/main/pkg/live_all.m3u",
-    "name": "直播｜全频道（央视卫视+轮播）",
-    "health": "healthy"
-   },
-   {
-    "key": "https://gh-proxy.org/https://raw.githubusercontent.com/niubihu1/tvbox/main/live.txt",
-    "name": "🐯牛虎 ┃ 官方综合",
+    "key": "https://lsx9988.github.io/my-tvbox-cfg/output/cctv_live.txt",
+    "name": "抓取直播台",
     "health": "degraded"
    },
    {
-    "key": "https://easyzz.dpdns.org/api/tv.png",
-    "name": "📺EasyTV ┃ 熵侦卫视",
-    "health": "degraded"
+    "key": "https://github.boringhex.top/https://raw.githubusercontent.com/mytv2026/ysc-config/main/pkg/live_core.m3u",
+    "name": "直播｜央卫视（实测可用）",
+    "health": "healthy"
    },
    {
-    "key": "http://127.0.0.1:35457/tv.m3u",
-    "name": "feiyang.allinone",
+    "key": "http://192.168.2.4:8888/live.txt",
+    "name": "best-fan 电视直播",
     "health": "unknown"
    },
    {
-    "key": "http://127.0.0.1:35457/bililive.m3u",
-    "name": "feiyang.bililive",
+    "key": "http://192.168.2.4:8888/live.m3u8",
+    "name": "best-fan 原生M3U8",
     "health": "unknown"
    },
    {
-    "key": "http://127.0.0.1:35457/huyayqk.m3u",
-    "name": "feiyang.huyayqk",
+    "key": "https://github.boringhex.top/https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u",
+    "name": "GNTV",
+    "health": "healthy"
+   },
+   {
+    "key": "file:///sdcard/Download/MediaTV-Live-All.m3u",
+    "name": "MediaTV 直播·全量21695",
     "health": "unknown"
    },
    {
-    "key": "http://127.0.0.1:35457/douyuyqk.m3u",
-    "name": "feiyang.douyuyqk",
-    "health": "unknown"
+    "key": "https://github.boringhex.top/https://raw.githubusercontent.com/Henry-XQH/tvbox-sub/main/live/all_channels.m3u",
+    "name": "直播合集（港台·央视·卫视·其他）",
+    "health": "healthy"
    }
   ],
   "down": []
