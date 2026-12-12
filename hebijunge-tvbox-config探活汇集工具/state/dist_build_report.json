@@ -1,0 +1,19 @@
+{
+ "built_at": "2026-12-12 10:54:29",
+ "audited_at": "2026-12-12",
+ "counts": {
+  "recommended": 4,
+  "p1080": 4,
+  "p720": 4
+ },
+ "dropped": [],
+ "synthesized": [
+  "recommended:api_43"
+ ],
+ "full": {
+  "before": 149,
+  "after": 149,
+  "dropped": [],
+  "added": []
+ }
+}

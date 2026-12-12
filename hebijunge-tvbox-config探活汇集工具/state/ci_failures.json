@@ -1,9 +1,9 @@
 {
  "summary": {
   "probe_failures": 247,
-  "upstream_failures": 140,
-  "dep_unreferenced": 10972,
-  "dep_jar_mismatch": 223
+  "upstream_failures": 138,
+  "dep_unreferenced": 11300,
+  "dep_jar_mismatch": 274
  },
  "probe_samples": [
   {

@@ -180,10 +180,10 @@
   "last_at": "2026-09-28 10:03:27"
  },
  "./deps/external/255e5e778a-%E6%9B%B4%E6%96%B0%E4%B8%93%E7%94%A8%E6%8E%A5%E5%8F%A3.json": {
-  "count": 1,
+  "count": 2,
   "last_category": "parse_error",
-  "last_detail": "fetch failed",
-  "last_at": "2026-09-28 10:03:27"
+  "last_detail": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+  "last_at": "2026-12-12 14:26:50"
  },
  "./deps/external/b4fab83b70-bbm.json": {
   "count": 1,
@@ -456,10 +456,10 @@
   "last_at": "2026-09-29 15:32:10"
  },
  "https://raw.githubusercontent.com/shidahuilang/shuyuan-bak/main/UZ.json": {
-  "count": 5,
+  "count": 6,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-10 16:13:45"
+  "last_at": "2026-12-12 13:47:21"
  },
  "https://raw.githubusercontent.com/shidahuilang/shuyuan-bak/main/jinghua.json": {
   "count": 1,
@@ -480,10 +480,10 @@
   "last_at": "2026-10-12 09:01:08"
  },
  "https://gh.con.sh/https://raw.githubusercontent.com/guot55/yg/main/max.json": {
-  "count": 9,
+  "count": 14,
   "last_category": "empty_product",
   "last_detail": "too small (48 bytes)",
-  "last_at": "2026-12-11 17:43:52"
+  "last_at": "2026-12-12 18:08:08"
  },
  "https://github.moeyy.xyz/https://raw.githubusercontent.com/kunkka1986/my.img/main/frjbox.json": {
   "count": 5,
@@ -522,10 +522,10 @@
   "last_at": "2026-10-05 15:11:56"
  },
  "https://raw.githubusercontent.com/liu673cn/TVMovie/main/app/src/main/assets/resources.json": {
-  "count": 9,
+  "count": 14,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-11 17:43:55"
+  "last_at": "2026-12-12 18:08:11"
  },
  "https://raw.githubusercontent.com/songlees355-wq/okay/main/tvbox.json": {
   "count": 4,
@@ -888,34 +888,34 @@
   "last_at": "2026-10-15 06:11:06"
  },
  "https://ghp.ci/https://raw.githubusercontent.com/vbskycn/tvbox/a244f6f5c08565a9a0e319d6a3cc2e919d05d893/MY%E6%8E%A2%E6%8E%A2.txt": {
-  "count": 4,
-  "last_category": "parse_error",
-  "last_detail": "JSONDecodeError: Expecting value: line 2 column 1 (char 1)",
-  "last_at": "2026-12-09 12:08:57"
+  "count": 5,
+  "last_category": "empty_product",
+  "last_detail": "too small (2 bytes)",
+  "last_at": "2026-12-12 11:19:43"
  },
  "https://raw.githubusercontent.com/2hacc/Video/main/zyh.json": {
+  "count": 6,
+  "last_category": "other",
+  "last_detail": "ValueError: top-level is not an object",
+  "last_at": "2026-12-12 13:47:21"
+ },
+ "https://raw.githubusercontent.com/ZhaoYunxiong/MaccmsResources/main/R18.json": {
   "count": 5,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-10 16:13:45"
- },
- "https://raw.githubusercontent.com/ZhaoYunxiong/MaccmsResources/main/R18.json": {
-  "count": 4,
-  "last_category": "other",
-  "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 13:47:21"
  },
  "https://raw.githubusercontent.com/ZhaoYunxiong/MaccmsResources/main/Site.json": {
-  "count": 4,
+  "count": 5,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 13:47:22"
  },
  "https://raw.githubusercontent.com/cxrcool/stellar-18zy/main/1.json": {
-  "count": 4,
+  "count": 5,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 13:47:22"
  },
  "http://tvbox.xn--4kq62z5rby2qupq9ub.top": {
   "count": 2,
@@ -2916,22 +2916,22 @@
   "last_at": "2026-12-09 12:08:58"
  },
  "https://raw.githubusercontent.com/fangkuia/XPTV/main/CMS/TV.json": {
-  "count": 1,
+  "count": 2,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 13:47:21"
  },
  "https://raw.githubusercontent.com/Trimmy7/tv-config/main/uz-all.json": {
-  "count": 1,
+  "count": 2,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 15:13:10"
  },
  "https://raw.githubusercontent.com/fangkuia/XPTV/main/CMS/AV.json": {
-  "count": 1,
+  "count": 2,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 13:47:21"
  },
  "https://raw.githubusercontent.com/Xboy1101/tvbox-config/main/tvbox-osc-config-test.json": {
   "count": 1,
@@ -2952,10 +2952,10 @@
   "last_at": "2026-12-09 12:08:58"
  },
  "https://raw.githubusercontent.com/Trimmy7/tv-config/main/uz-vod.json": {
-  "count": 1,
+  "count": 2,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 15:13:10"
  },
  "https://raw.githubusercontent.com/Xboy1101/tvbox-config/main/tvbox-osc-config-test-nojs.json": {
   "count": 1,
@@ -2964,10 +2964,10 @@
   "last_at": "2026-12-09 12:08:58"
  },
  "https://raw.githubusercontent.com/Trimmy7/tv-config/main/uz-18.json": {
-  "count": 1,
+  "count": 2,
   "last_category": "other",
   "last_detail": "ValueError: top-level is not an object",
-  "last_at": "2026-12-09 12:08:58"
+  "last_at": "2026-12-12 15:13:10"
  },
  "https://raw.githubusercontent.com/sktk55526-del/PrismCine/main/sources/web_rules.json": {
   "count": 1,
@@ -3016,5 +3016,41 @@
   "last_category": "other",
   "last_detail": "fetch failed",
   "last_at": "2026-12-10 17:54:51"
+ },
+ "https://0.12yue.de5.net/tvbox/%E6%9B%B4%E6%96%B0%E4%B8%93%E7%94%A8%E6%8E%A5%E5%8F%A3.json": {
+  "count": 1,
+  "last_category": "parse_error",
+  "last_detail": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+  "last_at": "2026-12-12 11:19:40"
+ },
+ "https://raw.githubusercontent.com/zzmy1917-svg/zy-player_tvbox_18-resource/main/src_18_2023-08-22.json": {
+  "count": 1,
+  "last_category": "other",
+  "last_detail": "ValueError: top-level is not an object",
+  "last_at": "2026-12-12 13:47:21"
+ },
+ "https://raw.githubusercontent.com/zzmy1917-svg/zy-player_tvbox_18-resource/main/src.json": {
+  "count": 1,
+  "last_category": "other",
+  "last_detail": "ValueError: top-level is not an object",
+  "last_at": "2026-12-12 13:47:21"
+ },
+ "https://raw.githubusercontent.com/zzmy1917-svg/zy-player_tvbox_18-resource/main/src_18_2023-07-29.json": {
+  "count": 1,
+  "last_category": "other",
+  "last_detail": "ValueError: top-level is not an object",
+  "last_at": "2026-12-12 13:47:21"
+ },
+ "https://raw.githubusercontent.com/zzmy1917-svg/zy-player_tvbox_18-resource/main/src_built_20240718.json": {
+  "count": 1,
+  "last_category": "other",
+  "last_detail": "ValueError: top-level is not an object",
+  "last_at": "2026-12-12 13:47:22"
+ },
+ "https://raw.githubusercontent.com/DreamEditor/wang-tv-subs/main/sources/vod-sites.json": {
+  "count": 1,
+  "last_category": "other",
+  "last_detail": "ValueError: top-level is not an object",
+  "last_at": "2026-12-12 18:08:12"
  }
 }

@@ -1,88 +1,68 @@
 {
- "generated_at": "2026-12-11T10:34:09",
+ "generated_at": "2026-12-12T10:54:20",
  "is_baseline": false,
  "vod": {
-  "total": 7315,
+  "total": 7583,
   "summary": {
-   "healthy": 177,
-   "degraded": 1502,
-   "unknown": 5205,
+   "healthy": 178,
+   "degraded": 1504,
+   "unknown": 5470,
    "dead": 431
   },
   "new": [
    {
-    "key": "量子影视-2",
-    "name": "[590ms|5] 量子影视",
+    "key": "❤155       ",
+    "name": "   ❤️155资源",
     "health": "unknown"
    },
    {
-    "key": "789资源",
-    "name": "789资源┃刺桐",
+    "key": " ❤KK写真 ",
+    "name": " ❤KK写真I",
     "health": "unknown"
    },
    {
-    "key": "飘花影院",
-    "name": "飘花影院┃刺桐",
+    "key": "♥️kk写真2   ",
+    "name": "♥️KK写真II",
     "health": "unknown"
    },
    {
-    "key": "映迷影视",
-    "name": "🎯映迷┃直连",
+    "key": "♥️皇冠资源",
+    "name": "♥️皇冠资源",
     "health": "unknown"
    },
    {
-    "key": "dup",
-    "name": "撞了key的站点",
+    "key": "❤AIvin     ",
+    "name": "❤AIvin",
     "health": "unknown"
    },
    {
-    "key": "美少女资源",
-    "name": "💞美少女资源💞",
-    "health": "healthy"
-   },
-   {
-    "key": "a2",
-    "name": "A2点播",
+    "key": "♥️利来资源  ",
+    "name": "♥️利来资源",
     "health": "unknown"
    },
    {
-    "key": "b2",
-    "name": "B2爬虫",
+    "key": "♥️富二代     ",
+    "name": "♥️富二代资源",
     "health": "unknown"
    },
    {
-    "key": "量子影视",
-    "name": "量子影视",
+    "key": "tv_back-016_玩偶",
+    "name": "👽玩偶哥哥┃4K弹幕·饭太硬",
     "health": "unknown"
    },
    {
-    "key": "js_豆瓣热播",
-    "name": "🅱️追剧影院|T热播",
+    "key": "♥️采集之王",
+    "name": "♥️采集之王",
     "health": "unknown"
    },
    {
-    "key": "二小免登录夸克",
-    "name": "二小免登录夸克",
+    "key": "❤js_ 29片库",
+    "name": "❤29片库",
     "health": "unknown"
    },
    {
-    "key": "木偶免登录夸克",
-    "name": "木偶免登录夸克",
-    "health": "unknown"
-   },
-   {
-    "key": "玩偶免登录夸克",
-    "name": "玩偶免登录夸克",
-    "health": "unknown"
-   },
-   {
-    "key": "花卷免登录夸克",
-    "name": "花卷免登录夸克",
-    "health": "unknown"
-   },
-   {
-    "key": "虎斑免登录夸克",
-    "name": "虎斑免登录夸克",
+    "key": "❤  九妖仓库",
+    "name": "❤九妖仓库",
     "health": "unknown"
    }
   ],
@@ -272,99 +252,94 @@
    }
   ],
   "counts": {
-   "new": 121,
+   "new": 11,
    "gone": 0,
    "down": 74,
    "recovered": 21
   }
  },
  "live": {
-  "total": 1266,
+  "total": 1320,
   "summary": {
-   "degraded": 512,
-   "healthy": 319,
-   "unknown": 399,
-   "dead": 36
+   "degraded": 521,
+   "healthy": 347,
+   "unknown": 411,
+   "dead": 41
   },
   "counts": {
-   "new": 18,
+   "new": 14,
    "gone": 0,
    "down": 0,
    "recovered": 0
   },
   "new": [
    {
-    "key": "https://peterhchina.github.io/iptv/CNTV-V4.m3u",
-    "name": "cntv",
-    "health": "healthy"
-   },
-   {
-    "key": "https://cdn.jsdmirror.cn/gh/clvr024/tvbox-pub@main/tvbox/lives/curated_all.m3u",
-    "name": "精选•全频道",
-    "health": "healthy"
-   },
-   {
-    "key": "https://cdn.jsdmirror.cn/gh/clvr024/tvbox-pub@main/tvbox/lives/curated_ipv4.m3u",
-    "name": "精选•IPv4",
-    "health": "healthy"
-   },
-   {
-    "key": "https://cdn.jsdmirror.cn/gh/clvr024/tvbox-pub@main/tvbox/lives/curated_ipv6.m3u",
-    "name": "精选•IPv6",
-    "health": "healthy"
-   },
-   {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/mytv2026/ysc-config/main/pkg/live_core.m3u",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/mytv2026/ysc-config/main/pkg/live_core.m3u",
     "name": "直播｜央卫视（实测可用）",
     "health": "healthy"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/mytv2026/ysc-config/main/pkg/live_all.m3u",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/mytv2026/ysc-config/main/pkg/live_all.m3u",
     "name": "直播｜全频道（备用）",
     "health": "healthy"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/Xboy1101/tvbox-config/main/live-stable.txt",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/Xboy1101/tvbox-config/main/live-stable.txt",
     "name": "央视卫视",
     "health": "degraded"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/cyccdma-jim/cinema-config/main/best_sorted.m3u",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/cyccdma-jim/cinema-config/main/best_sorted.m3u",
     "name": "大吉直播",
     "health": "healthy"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/10000ge10000/iptv-api/refs/heads/master/output/user_result.m3u",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/YueChan/Live/main/GNTV.m3u",
+    "name": "GNTV",
+    "health": "healthy"
+   },
+   {
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/10000ge10000/iptv-api/refs/heads/master/output/user_result.m3u",
     "name": "Summer-TV同款直播(iptv-api每日更新)",
     "health": "healthy"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/Henry-XQH/tvbox-sub/main/live/all_channels.m3u",
-    "name": "直播合集（港台·央视·卫视·其他）",
-    "health": "healthy"
+    "key": "http://127.0.0.1:9978/file/TVBox/tv/live.txt",
+    "name": "Ipv4",
+    "health": "unknown"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/gambiarras/legal-iptv/refs/heads/main/playlist.m3u",
-    "name": "gambiarras（直连）",
-    "health": "healthy"
+    "key": "https://cloud.lxweb.cn/f/qonQue/v6zb.txt",
+    "name": "ipv6_1",
+    "health": "unknown"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/mlzlzj/TV/main/output/result.m3u",
+    "key": "./lib/IPTV.m3u",
+    "name": "ipv6_2",
+    "health": "unknown"
+   },
+   {
+    "key": "./lib/ipv6.m3u",
+    "name": "ipv6_3",
+    "health": "unknown"
+   },
+   {
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/mlzlzj/TV/main/output/result.m3u",
     "name": "mlzlzj（直连）",
     "health": "healthy"
    },
    {
-    "key": "https://testingcf.jsdelivr.net/gh/anbola/tvbox@main/lives/main.m3u",
-    "name": "②备用·国内加速镜像（直连）",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+    "name": "Guovin（直连）",
     "health": "healthy"
    },
    {
-    "key": "https://cdn.jsdelivr.net/gh/shuo0101/ysc-self-host@main/output/live.m3u",
-    "name": "自动聚合直播",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+    "name": "suxuang（直连）",
     "health": "healthy"
    },
    {
-    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/xuy132/m3u-epg-validator/main/output/ipv4/result.m3u",
+    "key": "https://ghproxy.felicity.land/https://raw.githubusercontent.com/xuy132/m3u-epg-validator/main/output/ipv4/result.m3u",
     "name": "聚合全部",
     "health": "healthy"
    }
