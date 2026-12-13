@@ -50,7 +50,7 @@
     "key": "dr_师兄",
     "name": "🆚┃师兄┃影視",
     "type": 3,
-    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/师兄.js"
+    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/PY/师兄.py"
 },
 {
     "key": "dr_星辰AI",
@@ -107,10 +107,10 @@
    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/C影院.js"
 },
 {
-   "key": "dr_华视",
-   "name": "🆚┃华视┃秒播",
+   "key": "dr_秒看",
+   "name": "🆚┃秒看┃秒播",
    "type": 3,
-   "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/华视.js"
+   "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/PY/秒看.py"
 },
 {
    "key": "dr_咖咖",
@@ -123,12 +123,6 @@
     "name": "🆚┃半日┃秒播",
     "type": 3,
     "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/半日.js"
-},
-{
-    "key": "dr_瓜子",
-    "name": "🆚┃瓜子┃秒播",
-    "type": 3,
-    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/瓜子.js"
 },
 {
     "key": "dr_追剧影视",
@@ -160,12 +154,6 @@
    "type": 3,
    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/多多.js"
 },  
-{
-    "key": "dr_壹起看",
-    "name": "🆚┃壹起┃影視",
-    "type": 3,
-    "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/YS/壹起.js"
-},
 {
     "key": "dr_厂长",
     "name": "🆚┃厂长┃影視",
@@ -735,6 +723,42 @@
     "ext": "http://box.iqinu.com/json/rule/kpkuang.json"
 },
 {
+    "key":"爬虫影视",
+    "name":"🆑┃爬虫┃影院",
+    "type":3,
+    "api": "csp_CAiys",
+    "ext": "https://dy.7772888.xyz/api.php/tvbox"
+},
+{
+    "key":"木吉资源",
+    "name":"🆑┃木吉┃影院",
+    "type":3,
+    "api": "csp_CAiys",
+    "ext": "https://mujiziyuan00.com/api.php/provide/vod"
+},
+{
+    "key":"芒果资源",
+    "name":"🆑┃芒果┃影院",
+    "type":3,
+    "api": "csp_CAiys",
+    "ext": "https://caiji.mgzyapi.com/api.php/provide/vod"
+},
+{
+    "key":"大众资源",
+    "name":"🆑┃大众┃影院",
+    "type":3,
+    "api": "csp_CAiys",
+    "ext": "https://dzzy.com/api.php/provide/vod/"
+    
+},
+{
+    "key": "csp_家和影院",
+    "name": "🆑┃家和┃影院",
+    "type": 3,
+    "api": "csp_CAiys",
+    "ext": "http://jhysj.jiaheyy.top/api.php/provide/vod"
+},
+{
     "key": "csp_巨量资源",
     "name": "🆑┃巨量┃影院",
     "type": 3,
@@ -769,13 +793,6 @@
     "api": "csp_CAiys",
     "ext": "https://360zy.com/api.php/provide/vod"
 }, 
-{
-    "key": "csp_龙马影院",
-    "name": "🆑┃龙马┃影院",
-    "type": 3,
-    "api": "csp_CAiys",
-    "ext": "http://jhysj.jiaheyy.top/api.php/provide/vod"
-},
 {
     "key": "csp_无尽资源",
     "name": "🆑┃无尽┃影院",
