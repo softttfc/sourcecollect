@@ -1,31 +1,44 @@
 {
     "sites": [
         {
+            "key": "白嫖鸭yt",
+            "name": "白嫖鸭🕵",
+            "playerType": 2,
+            "type": 3,
+            "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_yt.py"
+        },
+        {
             "key": "白嫖鸭szx",
-            "name": "白嫖鸭鸭",
+            "name": "白嫖鸭🦁",
             "playerType": 2,
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_szx.py"
         },
         {
             "key": "白嫖鸭cj",
-            "name": "白嫖鸭子",
+            "name": "白嫖鸭🐔",
             "playerType": 2,
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_cj.py"
         },
         {
             "key": "白嫖鸭ht",
-            "name": "白嫖鸭王",
+            "name": "白嫖鸭🐡",
             "playerType": 2,
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_ht.py"
         },
         {
             "key": "白嫖鸭wp",
-            "name": "白嫖鸭盘",
+            "name": "白嫖鸭💿",
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_wp.py"
+    },
+    {
+            "key": "白嫖鸭wp2",
+            "name": "白嫖鸭📀",
+            "type": 3,
+            "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_wp2.py"
     }
     ],
     "parses": [
