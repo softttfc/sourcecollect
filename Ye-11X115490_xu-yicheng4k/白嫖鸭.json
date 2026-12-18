@@ -39,6 +39,12 @@
             "name": "白嫖鸭📀",
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_wp2.py"
+    },
+    {
+            "key": "白嫖鸭hg",
+            "name": "白嫖鸭🍎",
+            "type": 3,
+            "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_hg.py"
     }
     ],
     "parses": [
