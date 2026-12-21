@@ -124,8 +124,12 @@ _FILTER_RAW = {
         ("排序", "by", [("时间","time"), ("人气","hits"), ("评分","score")]),
     ],
 }
-FILTERS = {tid: [(n,k,[{"n":a,"v":b} for a,b in vals]) for n,k,vals in dims]
-            for tid, dims in _FILTER_RAW.items()}
+# 输出给 TVBox 的筛选面板必须是 dict: {"key","name","value"}
+# (与真机盖章成功的 yiqiys.py 完全一致; 用 tuple 会被壳子解析失败 -> 首页全空)
+FILTERS = {tid: [{"key": k, "name": n,
+                  "value": [{"n": a, "v": b} for a, b in vals]}
+                 for n, k, vals in dims]
+           for tid, dims in _FILTER_RAW.items()}
 
 # 子tid -> 所属一级分类 (防串类: 类型筛选值必须在当前分类子tid白名单内)
 _SUB2PARENT = {}
@@ -184,8 +188,10 @@ _RE_VTYPE = re.compile(
     r'分类：</span><a href="/lane/\d+\.html">([^<]+)</a>', re.I)
 _RE_AREA = re.compile(r'地区：</span><a[^>]*>([^<]+)</a>', re.I)
 _RE_YEAR = re.compile(r'年份：</span><a[^>]*>([^<]+)</a>', re.I)
-_RE_ACTOR = re.compile(r'主演：</span>([^<]*)</p>', re.I)
-_RE_DIRECTOR = re.compile(r'导演：</span>([^<]*)</p>', re.I)
+# 演员/导演位可能是纯文本, 也可能是 <a> 标签列表; 一律取到 </p> 再统一清洗。
+# 旧写法 [^<]* 遇到 <a> 就断, 会落空并误命中后面"猜你喜欢"里的同名 label (串演员根因)。
+_RE_ACTOR = re.compile(r'主演：</span>([\s\S]{1,300}?)</p>', re.I)
+_RE_DIRECTOR = re.compile(r'导演：</span>([\s\S]{1,200}?)</p>', re.I)
 _RE_SCORE = re.compile(r'class="branch">([\d.]+)</span>', re.I)
 _RE_UPDATE = re.compile(r'class="text-red">([^<]+)</span>', re.I)
 # 简介: sketch 优先, 隐藏 data 段兜底
@@ -235,12 +241,38 @@ class Spider(Spider):
         self.default_pic = DEFAULT_PIC
         self._play_cache = {}
         self._stats_cache = {}   # tid -> (pagecount, total) 页1徽标现读缓存
-        self.log("init: site=%s" % self.site_url)
+        self.log("init: site=%s | VER=20251220h (出口统一规范化去重网关 + 修LITE解包雷)" % self.site_url)
+
+    # -------- 真机 fetch 签名兼容层 (与盖章成功的 yiqiys.py 一致) --------
+    # 不同壳子的 Spider.fetch 签名可能是 (url,headers,timeout)/(url,headers)/(url),
+    # 直接写死三参数会 TypeError -> 每次重试都失败 -> 全站"什么都没有"。
+    def _call_fetch(self, url, headers=None, timeout=None):
+        tries = []
+        if headers is not None and timeout is not None:
+            tries.append(lambda: self.fetch(url, headers=headers, timeout=timeout))
+        if headers is not None:
+            tries.append(lambda: self.fetch(url, headers=headers))
+        tries.append(lambda: self.fetch(url))
+        last = ""
+        for fn in tries:
+            try:
+                rsp = fn()
+                if rsp is None:
+                    continue
+                if hasattr(rsp, "text"):
+                    return rsp.text or ""
+                if hasattr(rsp, "content"):
+                    return rsp.content.decode("utf-8", "ignore")
+                return str(rsp) if not isinstance(rsp, bytes) else rsp.decode("utf-8", "ignore")
+            except TypeError:
+                continue
+            except Exception as e:
+                last = str(e)
+        if last:
+            self.log("fetch fail %s -> %s" % (url[:90], last))
+        return ""
 
     # -------- CF 520 抗连片: 重试是本站生命线 --------
-    # 本站规律: 源站动态页大面积间歇 520 (单次成功率约 10~30%),
-    # 但一旦某 URL 成功一次 200, CF 即缓存(cf-cache-status: HIT)后续秒开。
-    # 重试循环 = 自然加热 CF 缓存, 首次成功后同类请求稳定。
     def _fetch(self, url, timeout=18, headers=None, retries=10):
         h = dict(self.headers)
         if headers:
@@ -248,18 +280,15 @@ class Spider(Spider):
         last = ""
         for i in range(retries):
             try:
-                rsp = self.fetch(url, headers=h, timeout=timeout)
-                if hasattr(rsp, "text"):
-                    text = rsp.text or ""
-                else:
-                    text = rsp.content.decode("utf-8", "ignore")
-                # CF 520/522/524 错误页: 必须识别并重试, 绝不能当成功内容返回
-                # 否则筛选页拿到错误页/未筛选缓存页 -> 结果错乱串类 (本次返工根因之一)
-                low = text[:1500].lower()
-                is_err = (len(text) < 1000 or
-                          "520:" in low or "web server is returning" in low or
-                          "522:" in low or "524:" in low or
-                          "error code:" in low or "cloudflare" in low and len(text) < 12000)
+                text = self._call_fetch(url, headers=h, timeout=timeout)
+                # 只识别明确的 Cloudflare 错误页; 不再因页面偏短误判
+                # (筛选结果少的分类页面本来就可能较短, 旧判据会把它当错误丢掉)
+                low = text[:2000].lower()
+                is_err = (len(text) < 500 or
+                          "error code: 520" in low or "error code: 522" in low or
+                          "error code: 524" in low or
+                          "web server is returning an unknown error" in low or
+                          "attestation failed" in low)
                 if not is_err:
                     return text
                 last = text
@@ -300,24 +329,94 @@ class Spider(Spider):
         s = re.sub(r"\n{2,}", "\n", s)
         return s.strip()
 
+    # ===================== 出口统一去重网关 (新战术) =====================
+    # 旧战术: 在 _card_list 里用"精确标题"seen_name 去重。
+    # 漏洞: "云初令"/"云初令 "(带NBSP)/"云\u200b初令"(零宽)/全角"雲初令" 都绕得过;
+    #       且 LITE 正则解包崩溃时去重整段失效 -> 真机清缓存重启仍重复。
+    # 新战术: 不依赖任何单个正则, 在 home/category/search 三个出口统一按
+    #        (数字ID 或 规范化标题+备注) 去重一次, 一锤定音。
+    def _norm_key(self, s):
+        """规范化: 全角->半角, 去零宽/空白/标点, 小写。用于抗同名异写。"""
+        if not s:
+            return ""
+        s = str(s)
+        # 全角 ASCII -> 半角, 全角空格 -> 普通空格
+        s = "".join(chr(ord(c) - 0xFEE0) if 0xFF01 <= ord(c) <= 0xFF5E else c
+                    for c in s)
+        s = s.replace("\u3000", " ").replace("\xa0", " ")
+        # 去零宽/格式控制符 (U+200B..U+200F / U+FEFF / U+2028/2029)
+        s = re.sub(r"[\u200b-\u200f\u2028\u2029\ufeff]", "", s)
+        # 去所有空白与常见标点, 英文小写
+        s = re.sub(r"[\s\-\.,·、：:！!？?（）()「」『』《》〈〉\[\]【】\"'‘’“”_/\\|]+", "", s)
+        return s.lower()
+
+    def _vid_key(self, v):
+        """从 vod_id 抓稳定数字 ID (z10639968 -> '10639968')。"""
+        try:
+            m = re.search(r"[zZ](\d+)", str(v.get("vod_id", "")))
+            return m.group(1) if m else ""
+        except Exception:
+            return ""
+
+    def _dedupe(self, videos):
+        """出口去重: 以规范化标题为主键(抗同名异写/零宽/全角), ID为辅助。
+        用户铁律: 网站只有一部"云初令", 我们就只能出一个。
+        标题相同的不同写法(含空格/零宽/繁简同名)一律压成第一个。保序稳态。"""
+        out = []
+        seen_name = set()
+        seen_id = set()
+        for v in videos:
+            if not isinstance(v, dict):
+                continue
+            name = self._norm_key(v.get("vod_name", ""))
+            vid = self._vid_key(v)
+            # 主键: 规范化标题; 辅键: 数字ID (防止空标题时同名不同ID漏网)
+            if name:
+                if name in seen_name:
+                    continue
+                seen_name.add(name)
+            elif vid:
+                if vid in seen_id:
+                    continue
+                seen_id.add(vid)
+            else:
+                continue
+            out.append(v)
+        return out
+
     # -------- 卡片/面板提取 --------
     def _card_list(self, html):
         videos = []
-        seen = set()
-        for rex in (_RE_CARD, _RE_CARD_LITE):
-            for href, alt, pic, _score, remark in rex.findall(html):
-                if href in seen:
-                    continue
-                seen.add(href)
-                videos.append({
-                    "vod_id":      href,
-                    "vod_name":    self._clean(alt)[:100],
-                    "vod_pic":     self._fix_url(pic) or self.default_pic,
-                    "vod_remarks": self._clean(remark)[:40],
-                })
-            if videos:
-                return videos
-        return videos
+        seen = set()       # 按 ID 去重
+        seen_name = set()  # 按规范化标题去重
+        # 注意: _RE_CARD 有5组, _RE_CARD_LITE 只有4组(无score)。
+        # 旧代码对两者统一用5变量解包 -> LITE一旦命中就 ValueError 崩整段。
+        # 这里分别解包, 兜底路径不再埋雷。
+        def add(href, alt, pic, remark):
+            if href in seen:
+                return
+            nm = self._clean(alt)[:100]
+            nk = self._norm_key(nm)
+            if nk and nk in seen_name:
+                return
+            seen.add(href)
+            if nk:
+                seen_name.add(nk)
+            videos.append({
+                "vod_id":      href,
+                "vod_name":    nm,
+                "vod_pic":     self._fix_url(pic) or self.default_pic,
+                "vod_remarks": self._clean(remark)[:40],
+            })
+
+        for href, alt, pic, _score, remark in _RE_CARD.findall(html):
+            add(href, alt, pic, remark)
+        if videos:
+            return self._dedupe(videos)
+        # 兜底: LITE 无评分位, 4组解包
+        for href, alt, pic, remark in _RE_CARD_LITE.findall(html):
+            add(href, alt, pic, remark)
+        return self._dedupe(videos)
 
     def _panels(self, html):
         """按 h3 标题切面板: 返回 [(标题, 面板html)]"""
@@ -407,15 +506,17 @@ class Spider(Spider):
         val = str(val).strip()
         if not val:
             return ""
-        if kind == "sort":
-            return _SORT_CN.get(val, "")
+        # 排序别名: 壳子可能回传"热门/最新/时间"等显示名, 实际 key 是 by
+        if kind in ("by", "sort"):
+            if val in _SORT_CN:
+                return _SORT_CN[val]
 
         # 找到 tid 分类的该维度面板
         dims = FILTERS.get(str(tid), [])
         opts = []
-        for n, k, vals in dims:
-            if k == kind:
-                opts = vals
+        for d in dims:
+            if d.get("key") == kind:
+                opts = d.get("value", [])
                 break
         if not opts:
             return ""
@@ -462,11 +563,13 @@ class Spider(Spider):
 
     # ===================== 对外接口 =====================
     def homeContent(self, filter=False):
+        # 只返回分类+筛选。首页列表由 homeVideoContent 单独提供。
+        # 曾经在这里也塞 list, 结果同时支持两个接口的壳子把影片显示两遍(云初令重复根因)。
         return {"class": CLASSES, "filters": FILTERS}
 
     def homeVideoContent(self):
         html = self._fetch(self.site_url + "/")
-        videos = self._extract_home(html)
+        videos = self._dedupe(self._extract_home(html))
         return {"list": videos[:40]}
 
     # 兼容: 老壳子只传 sort_field/letter; 新壳子传 type/class/area/year/lang/letter/by
@@ -559,7 +662,9 @@ class Spider(Spider):
         pagecount, total = self._page_info(html, url_tid)
         if page > 1 and len(videos) == 0:
             pagecount, total = self._stats_cache.get(str(url_tid), (page, page * 36))
-        self.log("  最终: %d 条, 页 %d/%d, 总数 %s" % (len(videos), page, pagecount, total))
+        videos = self._dedupe(videos)
+        self.log("  最终(去重后): %d 条, 页 %d/%d, 总数 %s" %
+                 (len(videos), page, pagecount, total))
         return {"list": videos, "page": page, "pagecount": pagecount,
                 "limit": 36, "total": total}
 
@@ -569,7 +674,7 @@ class Spider(Spider):
         self.log("search: %s" % url)
         html = self._fetch(url)
         self.log("  HTML 长度: %d" % len(html))
-        videos = self._card_list(html)
+        videos = self._dedupe(self._card_list(html))
         pagecount = 1
         m = _RE_SCAN_BADGE.search(html)
         if m:
@@ -624,12 +729,19 @@ class Spider(Spider):
             if m:
                 remark = self._clean(m.group(1)).split("/")[0]
 
-        # 元信息 (与网站详情行一字不差)
-        vtype = self._re_meta(html, _RE_VTYPE)
-        area = self._re_meta(html, _RE_AREA)
-        year = self._re_meta(html, _RE_YEAR)
-        actor = self._re_meta(html, _RE_ACTOR)
-        director = self._re_meta(html, _RE_DIRECTOR)
+        # 元信息: 一律用全文纯文本 label 解析。
+        # 教训: 曾用 _detail_scope 截取正文, 但 "iqy-vodlist" 在顶部导航/侧栏
+        # 出现得比主演早, 把主演/导演整段截掉 -> 详情页字段全空。全文解析最稳。
+        def clean_val(v):
+            return re.sub(r"\s+", " ", (v or "")).strip(" :　·,")
+        vtype = clean_val(self._meta_text(html, "分类")) or self._re_meta(html, _RE_VTYPE)
+        area = clean_val(self._meta_text(html, "地区")) or self._re_meta(html, _RE_AREA)
+        year = clean_val(self._meta_text(html, "年份")) or self._re_meta(html, _RE_YEAR)
+        actor = (clean_val(self._meta_text(html, "主演"))
+                 or clean_val(self._meta_text(html, "演员"))
+                 or self._re_meta(html, _RE_ACTOR))
+        director = (clean_val(self._meta_text(html, "导演"))
+                    or self._re_meta(html, _RE_DIRECTOR))
         score = self._re_meta(html, _RE_SCORE)
 
         # 简介多层兜底 + 前缀 (网站无简介时原文"暂无简介，敬请期待")
@@ -697,6 +809,21 @@ class Spider(Spider):
             "vod_play_url": "$$$".join(play_url),
         }]}
 
+    def _detail_scope(self, html):
+        """详情页主信息区: 从封面/标题起, 到"相关推荐/猜你喜欢"或剧集区之前。
+        演员/导演只在此区内匹配, 杜绝误取推荐位的同名 label。"""
+        # 从页面开头起, 只截掉尾部"相关推荐/猜你喜欢"。
+        # 绝不从封面/title 起截: 正文的主演/导演/分类可能排在封面之前,
+        # 一起截掉会导致详情页只剩年份地区(曾经踩过的坑)。
+        start = 0
+        end = len(html)
+        for mark in ("相关推荐", "猜你喜欢", "猜你更喜欢", "iqy-vodlist",
+                     "playlist1", "playlist-1"):
+            p = html.find(mark, start)
+            if p > start:
+                end = min(end, p)
+        return html[start:end] if end > start else html
+
     def _re_meta(self, html, rex):
         try:
             m = rex.search(html)
@@ -705,6 +832,28 @@ class Spider(Spider):
         except Exception:
             pass
         return ""
+
+    def _meta_text(self, html, label, maxlen=160):
+        """不依赖标签结构: 先把 HTML 洗成纯文本, 再按中文 label 取值。
+        到下一个已知 label 处截断, 兼容 <span>/<a>/纯文本 任意排版。"""
+        try:
+            text = self._clean(html)
+        except Exception:
+            return ""
+        pos = text.find(label + "：")
+        if pos < 0:
+            pos = text.find(label + ":")
+        if pos < 0:
+            return ""
+        seg = text[pos + len(label) + 1: pos + len(label) + 1 + maxlen]
+        for nxt in ("导演", "主演", "分类", "地区", "年份", "更新",
+                    "剧情", "简介", "语言", "片长"):
+            i = seg.find(nxt + "：")
+            if i < 0:
+                i = seg.find(nxt + ":")
+            if i >= 0:
+                seg = seg[:i]
+        return seg.strip(" :　·")[:120]
 
     # -------- 播放 --------
     def playerContent(self, flag, id, vipFlags):
@@ -736,6 +885,12 @@ class Spider(Spider):
                 mu = re.search(r'"url"\s*:\s*"([^"]+)"', raw)
                 if mu:
                     real_m3u8 = mu.group(1)
+
+        # 兜底2: player_aaaa 结构变化时, 直接从播放页文本里捞 m3u8
+        if not real_m3u8 and html:
+            mu = re.search(r'https?:\\?/\\?/[^\s"\'<>]+?\.m3u8[^\s"\'<>]*', html)
+            if mu:
+                real_m3u8 = mu.group(0).replace("\\/", "/")
 
         if real_m3u8.startswith("//"):
             real_m3u8 = "https:" + real_m3u8
