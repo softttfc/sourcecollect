@@ -1,26 +1,25 @@
-// 芸直播 - TVBox QuickJS (txt 直播源直连版)
+//魔盒直播 - TVBox QuickJS (txt 直播源直连版)
 // 源格式: 分组名,#genre#  +  频道名,URL$备注
-// 分组: 🇨🇳芸芸公告🇨🇳 / 📡咪咕央卫 / 📡咪咕頻道 / 📺港澳代理 / 🎹音樂欣賞 / 👑會員頻道
-// 会员分组名以 _密码 结尾（如 👑會員頻道_1234），界面隐藏后缀；在搜索框输入该密码即可解锁会员频道
-
-var SRC_URL = 'https://gh-proxy.com/raw.githubusercontent.com/LIUJEI/ZBTV/main/live/live.txt';
+var SRC_URL = 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/yyzb.php';
 var USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36';
-var CACHE_TTL = 1800000;
+var CACHE_TTL = 300000;
 var TIMEOUT = 20000;
 
 var DESC_PREFIX = '【琉🔹芸❤广告勿信👉剧情】📢';
-var LOCK_TIP = '🔒 会员频道需要密码：在搜索框输入会员密码即可解锁';
+var LOCK_TIP = '';
 
 // 分组封面覆盖(键=分组名, 值=图片地址)
 var GROUP_PIC_OVERRIDE = {
-    '🇨🇳魔盒公告🇨🇳': 'https://gitee.com/lyun_1_0/TS/raw/main/lib/魔盒.jpg',
-    '📡网通頻道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/至尊.jpg',
+    '🇨🇳魔盒公告': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/魔盒.jpg',
+    '📡神马頻道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/至尊.jpg',
     '📡咪咕頻道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/咪咕.jpg',
-    '📡IPV6频道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/魔盒.jpg',
+    '📡IPV4频道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/魔盒.jpg',
+    '📡央卫频道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/卫视.jpg',
     '👑音樂欣賞': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/音乐.jpg'
 };
 
 var CACHE = { ts: 0, groups: null };
+var URLMAP = {};
 
 function fetchGroups() {
     var now = (new Date()).getTime();
@@ -108,6 +107,7 @@ function sig(pwd, idx) {
 function card(g, ch, idx) {
     var id = encodeURIComponent(g.base) + '|' + idx;
     if (g.pwd) id += '|' + sig(g.pwd, idx);
+    URLMAP[ch.url] = { base: g.base, name: ch.name };
     return {
         vod_id: id,
         vod_name: ch.name,
@@ -207,6 +207,17 @@ function toBase64(str) {
     return out;
 }
 
+// 按域名补请求头：咪咕 CDN 校验 Referer
+function headerFor(url) {
+    var h = { 'User-Agent': USER_AGENT, 'Accept': '*/*' };
+    var u = String(url || '').toLowerCase();
+    if (u.indexOf('miguvideo.com') > -1) {
+        h['Referer'] = 'https://www.miguvideo.com/';
+        h['Origin'] = 'https://www.miguvideo.com';
+    }
+    return h;
+}
+
 var spider = {
     init: function (cfg) {
         if (cfg && cfg.ext) {
@@ -279,6 +290,7 @@ var spider = {
             });
         }
         var ch = g.channels[idx];
+        URLMAP[ch.url] = { base: g.base, name: ch.name };
         return JSON.stringify({
             list: [{
                 vod_id: id,
@@ -302,6 +314,22 @@ var spider = {
             } catch (e) { break; }
         }
 
+        // 咪咕链接带时效令牌，播放时强制回源取最新一条，避免用列表里的旧地址
+        if (url.indexOf('miguvideo.com') > -1) {
+            var info = URLMAP[url];
+            if (info) {
+                try {
+                    CACHE.groups = null;
+                    var g = findGroup(encodeURIComponent(info.base));
+                    if (g) {
+                        for (var k = 0; k < g.channels.length; k++) {
+                            if (g.channels[k].name === info.name) { url = g.channels[k].url; break; }
+                        }
+                    }
+                } catch (e) { }
+            }
+        }
+
         // 对需要代理的 m3u8 源做分片路径修复
         if (needM3U8Proxy(url)) {
             var proxied = proxyM3U8(url);
@@ -312,7 +340,7 @@ var spider = {
                         parse: 0,
                         playUrl: '',
                         url: 'data:application/vnd.apple.mpegurl;base64,' + base64,
-                        header: { 'User-Agent': USER_AGENT, 'Accept': '*/*' }
+                        header: headerFor(url)
                     });
                 } catch (e) { }
             }
@@ -323,7 +351,7 @@ var spider = {
             parse: 0,
             playUrl: '',
             url: url,
-            header: { 'User-Agent': USER_AGENT, 'Accept': '*/*' }
+            header: headerFor(url)
         });
     },
 

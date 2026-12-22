@@ -1,52 +1,78 @@
 {
     "sites": [
         {
+            "key": "Tencent",
+            "name": "腾讯视频",
+            "type": 3,
+            "api": "csp_Tencent",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1
+        },
+        {
+            "key": "Mango",
+            "name": "芒果视频",
+            "type": 3,
+            "api": "csp_Mango",
+            "quickSearch": 1,
+            "searchable": 1,
+            "filterable": 1
+        },
+        {
+            "key": "YouKu",
+            "name": "优酷视频",
+            "type": 3,
+            "api": "csp_YouKu",
+            "ext": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_yk.txt"
+        },
+        {
+            "key": "iQiYi",
+            "name": " 爱  奇  艺 ",
+            "type": 3,
+            "api": "csp_iQiYi",
+            "ext": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_aqy.txt"
+        },
+        {
             "key": "白嫖鸭yt",
-            "name": "白嫖鸭🕵",
+            "name": "影探影视",
             "playerType": 2,
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_yt.py"
         },
         {
             "key": "白嫖鸭szx",
-            "name": "白嫖鸭🦁",
+            "name": " 狮  子  心 ",
             "playerType": 2,
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_szx.py"
         },
         {
             "key": "白嫖鸭cj",
-            "name": "白嫖鸭🐔",
+            "name": "多多影视",
             "playerType": 2,
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_cj.py"
         },
         {
             "key": "白嫖鸭ht",
-            "name": "白嫖鸭🐡",
+            "name": "河豚视频",
             "playerType": 2,
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_ht.py"
         },
         {
             "key": "白嫖鸭wp",
-            "name": "白嫖鸭💿",
+            "name": "网盘聚合",
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_wp.py"
-    },
-    {
+        },
+        {
             "key": "白嫖鸭wp2",
-            "name": "白嫖鸭📀",
+            "name": "原盘网盘",
             "type": 3,
             "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_wp2.py"
-    },
-    {
-            "key": "白嫖鸭hg",
-            "name": "白嫖鸭🍎",
-            "type": 3,
-            "api": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya_hg.py"
-    }
+        }
     ],
-    "parses": [
-    ]
+    "spider": "https://raw.giteeusercontent.com/Ye-11X115490/xu-yicheng/raw/master/lib/baipiaoya.jar",
+    "parses": []
 }
