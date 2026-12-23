@@ -35,6 +35,25 @@
             done
             echo "❌ 推送 GitHub 连续 3 次失败"; exit 1
 
+  # ============ 方向一（附加）：提交信息带 [refresh:...] 时立即强制刷新 ============
+  #   例：git commit -m "强制刷新 [refresh:migu shenma]"  → 推送后立刻跑一轮
+  #   不带该标记的普通推送会直接跳过，不消耗构建
+    - name: force-refresh
+      docker:
+        image: python:3.12
+      imports: https://cnb.cool/my-liuyun/envs/-/blob/main/envs.yml
+      stages:
+        - name: 按提交标记强制刷新
+          script: |
+            MSG=$(git log -1 --pretty=%s)
+            case "$MSG" in
+              *"[refresh:"*) ;;
+              *) echo "非强制刷新提交，跳过"; exit 0 ;;
+            esac
+            RUNS=$(printf '%s' "$MSG" | sed -n 's/.*\[refresh:\([^]]*\)\].*/\1/p')
+            [ -z "$RUNS" ] && RUNS="migu"
+            sh scripts/refresh.sh "$RUNS"
+
   # ============ 方向二：每小时 :07 检查 GitHub 是否领先，拉回 cnb ============
   "crontab: 7 * * * *":
     - name: pull-from-github
@@ -69,115 +88,26 @@
             done
             echo "❌ 推 cnb 连续 3 次失败"; exit 1
 
-  # ============ 方向三：按“上次更新时间”判断是否需要刷新 ============
-  # 固定时间刷新（北京时间 → UTC 换算）
-  #   咪咕  14:00 / 22:00 / 06:00  -> 06:00 / 14:00 / 22:00 UTC（每天 3 次）
-  #   神马  14:30 / 22:30 / 06:30  -> 06:30 / 14:30 / 22:30 UTC（每天 3 次）
-  #   IPV4  10:10 每天 1 次        -> 02:10 UTC（脚本自带测速，每频道保留最快 4 条）
-  "crontab: 0,10,30 2,6,14,22 * * *":
-    - name: refresh-yyzb
+  # ============ 方向三：定时刷新（时间表按北京时间） ============
+  #   咪咕  05:00 08:00 11:00 14:00 17:00 20:00 23:00（每 3 小时一次）
+  #   神马  05:30 10:30 15:30 20:30（每 5 小时一次）
+  #   IPV4  每天 03:00（夜里空档，单独跑；脚本自带测速，每频道保留最快 4 条）
+  # crontab 只负责每小时 :00 和 :30 各敲一次，具体跑哪一项由 scripts/dispatch.py
+  # 按北京时间分派，这样不管 cnb 的 cron 按 UTC 还是 UTC+8 解释，结果都一致。
+  "crontab: 0,30 * * * *":
+    - name: refresh-hourly
       docker:
         image: python:3.12
       imports: https://cnb.cool/my-liuyun/envs/-/blob/main/envs.yml
       stages:
-        - name: 按固定时间刷新
+        - name: 整点 / 半点分派
           script: |
-            set +e
-            WS=$(pwd)
-            NOW=$(date -u +%H:%M)
-            echo "当前 UTC：$NOW"
-            case "$NOW" in
-              02:10) RUNS="ipv4" ;;
-              06:00|14:00|22:00) RUNS="migu" ;;
-              06:30|14:30|22:30) RUNS="shenma" ;;
-              *) RUNS="" ;;
-            esac
-            echo "本轮刷新：[$RUNS]"
+            RUNS=$(python scripts/dispatch.py)
             if [ -z "$RUNS" ]; then
               echo "本轮无需刷新"
               exit 0
             fi
-
-            python -m pip install -q --disable-pip-version-check requests >/tmp/pip.log 2>&1
-
-            for RUN in $RUNS; do
-              case "$RUN" in
-                migu)   python scripts/update_migu_live.py >/tmp/run.log 2>&1 ;;
-                shenma) python scripts/update_shenma.py >/tmp/run.log 2>&1 ;;
-                ipv4)   python scripts/update_ipv4.py --isp-mix --top 4 >/tmp/run.log 2>&1 ;;
-              esac
-              echo "$RUN 抓取退出码：$?"
-              cd "$WS" || exit 1
-              python - "$RUN" <<'PY'
-            import io, re, sys, datetime
-            run = sys.argv[1]
-            hdr = {'migu': '📡咪咕頻道', 'shenma': '📡神马頻道', 'ipv4': '📡IPV4频道'}[run]
-            label = {'migu': '咪咕更新时间', 'shenma': '神马更新时间', 'ipv4': 'IPV4更新时间'}[run]
-            src = io.open('live/live.txt', encoding='utf-8').read().splitlines()
-            cur, entries = None, []
-            for ln in src:
-                if ln.strip().endswith(',#genre#'):
-                    cur = ln.split(',')[0]
-                    continue
-                if cur == hdr and ',' in ln:
-                    entries.append(ln.strip())
-            if not entries:
-                print(hdr, '无可用条目，跳过')
-                sys.exit(0)
-
-            p = 'lib/yyzb.php'
-            lines = io.open(p, encoding='utf-8').read().splitlines()
-            stamp = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime('%Y/%m/%d %H:%M')
-
-            # 1) 更新时间行：存在则改时间，不存在则插到其他“更新时间”行之后
-            found = False
-            for i, l in enumerate(lines):
-                if l.startswith(label + ','):
-                    parts = l.split(',', 2)
-                    if len(parts) == 3:
-                        lines[i] = '%s,%s,%s' % (label, stamp, parts[2])
-                    found = True
-                    break
-            if not found:
-                pos = 0
-                for i, l in enumerate(lines[:15]):
-                    if l.strip().endswith('更新时间') or '更新时间,' in l:
-                        pos = i + 1
-                lines.insert(pos, '%s,%s,' % (label, stamp))
-
-            # 2) 分类段：存在则整段替换，不存在则追加
-            idx = None
-            for i, l in enumerate(lines):
-                if l.strip().startswith(hdr):
-                    idx = i
-                    break
-            if idx is None:
-                if lines and lines[-1].strip():
-                    lines.append('')
-                lines += [hdr + ',#genre#'] + entries
-                print(hdr, '新增', len(entries), '条')
-            else:
-                end = len(lines)
-                for j in range(idx + 1, len(lines)):
-                    if lines[j].strip().endswith('#genre#'):
-                        end = j
-                        break
-                lines = lines[:idx + 1] + entries + [''] + lines[end:]
-                print(hdr, '更新', len(entries), '条')
-            io.open(p, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
-            PY
-            done
-
-            cd "$WS" || exit 1
-            git add -A
-            git -c user.name=cnb-auto -c user.email=cnb-auto@local commit -q -m "自动更新直播源（$RUNS）：$(date -u '+%H:%M') UTC" || echo "无变更"
-            for i in 1 2 3; do
-              if git push origin HEAD:main -o ci.skip; then
-                echo "✅ 已推送到 cnb（第 $i 次成功）"; break
-              fi
-              [ "$i" != "3" ] && { echo "⚠️ 推送失败，15 秒后重试"; sleep 15; }
-            done
-            exit 0
+            sh scripts/refresh.sh "$RUNS"
 
 
 
