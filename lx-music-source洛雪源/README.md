@@ -12,7 +12,24 @@
 > - https://lx-ms.vercel.app
 > - https://lx-ms.netlify.app
 
-<a id="changqing"></a>
+### All in One（仓库音源整合）
+
+> [!NOTE]
+> 把本仓库可用的多个音源合成一个，装一个就行，不用再装一堆音源逐个试。
+>
+> 整合音源自身不提供音源，只负责在播放时向多个可用来源寻找播放链接：哪个来源先给出能正常播放的链接就用哪个，某个来源不行会自动换下一个。整合音源的可用性取决于它所使用的各个来源。
+>
+> 当本仓库收录的来源失效、恢复或新增时，仓库音源整合会同步更新，重新导入最新链接即可用上新版。
+>
+
+```
+https://raw.githubusercontent.com/pdone/lx-music-source/main/allinone/latest.js
+```
+
+```
+https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/allinone/latest.js
+```
+
 ### ChangQing
 
 ```
@@ -23,7 +40,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js
 ```
 
-<a id="doubao"></a>
 ### DouBao
 
 ```
@@ -34,7 +50,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js
 ```
 
-<a id="feichangdao"></a>
 ### FeiChangDao
 
 ```
@@ -45,7 +60,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/feichangdao/latest.
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/feichangdao/latest.js
 ```
 
-<a id="fish"></a>
 ### Fish
 
 ```
@@ -56,7 +70,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/fish/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/fish/latest.js
 ```
 
-<a id="flower"></a>
 ### Flower
 
 ```
@@ -67,7 +80,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/flower/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/flower/latest.js
 ```
 
-<a id="grass"></a>
 ### Grass
 
 ```
@@ -78,7 +90,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/grass/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/grass/latest.js
 ```
 
-<a id="helloworld"></a>
 ### HelloWorld
 
 ```
@@ -89,7 +100,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/helloworld/latest.j
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/helloworld/latest.js
 ```
 
-<a id="huanyin"></a>
 ### HuanYin
 
 ```
@@ -100,7 +110,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/huanyin/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/huanyin/latest.js
 ```
 
-<a id="huibq"></a>
 ### Huibq
 
 ```
@@ -111,7 +120,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/huibq/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/huibq/latest.js
 ```
 
-<a id="hyw"></a>
 ### HYW
 
 ```
@@ -122,7 +130,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js
 ```
 
-<a id="jiexiang"></a>
 ### JieXiang
 
 ```
@@ -133,7 +140,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/jiexiang/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/jiexiang/latest.js
 ```
 
-<a id="juhe"></a>
 ### JuheApi
 
 ```
@@ -144,7 +150,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/juhe/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/juhe/latest.js
 ```
 
-<a id="qdy"></a>
 ### QDY
 
 ```
@@ -155,7 +160,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/qdy/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qdy/latest.js
 ```
 
-<a id="qingliang"></a>
 ### QingLiang
 
 ```
@@ -166,7 +170,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/qingliang/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qingliang/latest.js
 ```
 
-<a id="suyin"></a>
 ### SuYin
 
 ```
@@ -177,7 +180,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/suyin/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/suyin/latest.js
 ```
 
-<a id="xinghai"></a>
 ### XingHai
 
 ```
@@ -188,7 +190,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/xinghai/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/xinghai/latest.js
 ```
 
-<a id="xinglan"></a>
 ### XingLan
 
 ```
@@ -199,7 +200,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/xinglan/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/xinglan/latest.js
 ```
 
-<a id="yuningxi"></a>
 ### YuNingXi
 
 ```

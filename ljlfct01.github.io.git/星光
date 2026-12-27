@@ -14,7 +14,17 @@
       "jar": "https://api.huashijie.tv/jar/hsj9.jar;md5;c01b95e6ed38bc55356282a89609de3d",
       "filterable": 1
     },
-    
+   {
+  "key": "CAIJI影探",
+  "name": "聚合4k",
+  "type": 4,
+  "playerType": 2,
+  "api": "https://yadong1.fy.takin.cc/采集/cai3.php",
+ "searchable": 1,
+  "quickSearch": 1,
+  "filterable": 1,
+  "ext": ""
+}, 
      {
             "key": "白yt",
             "name": "影探",
@@ -183,7 +193,7 @@
     {
       "name": "影探",
       "type": 1,
-      "url": "http://191.40.47.125:4025/api/index?parsesId=6&appid=10006&token=9e0441c8-cd18-49aa-84ca-46edf1bbe305&videoUrl="
+      "url": "https://yunhai.bypbwxx.top/api/index?parsesId=2&appid=10000&videoUrl="
     },
     {
       "name": "4K解析",

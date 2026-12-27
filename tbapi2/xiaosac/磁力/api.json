@@ -36,16 +36,6 @@
             }
         },
         {
-            "key": "New6v",
-            "name": "New6V • 磁力",
-            "type": 3,
-            "api": "csp_New6v",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "https://www.xb6v.com"
-        },
-        {
             "key": "美剧迷",
             "name": "美剧迷 • 磁力",
             "type": 3,
@@ -98,7 +88,7 @@
         {
             "name": "Kimentanm",
             "type": 0,
-            "url": "https://down.nigx.cn/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+            "url": "https://gh-proxy.com/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
             "playerType": 2
         }
     ],

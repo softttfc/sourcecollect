@@ -23,9 +23,9 @@ class Spider(Spider):
     }
 
     style = {"type": "rect"}
-    folder_style = {"type": "rect"}
+    folder_style = {"type": "oval"}
     limit = 30
-    cover = "./qyg0.png"
+    cover = "./qyg23.png"
 
     classes_config = [
         {"type_id": "2", "type_name": "网游"},
