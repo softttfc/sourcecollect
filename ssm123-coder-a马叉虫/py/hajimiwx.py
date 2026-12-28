@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-网盘聚合.py — 22 站聚合版 · 五免登引擎
+网盘聚合.py — 22 站聚合版 · 五免登引擎（结构参照 短剧聚合.py）
 
 JSON 线路写法（配置里只挂这一条聚合线路即可）：
 {
   "key": "网盘聚合",
   "name": "网盘",
   "type": 3,
-  "api": "./py/网盘聚合.py",
+  "api": "./qyg6.js",
   "searchable": 1,
   "quickSearch": 1,
   "filterable": 1,
@@ -24,6 +24,8 @@ JSON 线路写法（配置里只挂这一条聚合线路即可）：
 - mode："" = 聚合模式；"uc" = UC免登专站；"quark" = 夸克免登专站；
   "uc,quark"（也认 "uc+quark" / "uc quark" / "pan"）= UC+夸克双模式专站；
   "fj"/"lz"/"yd" = 小飞机/蓝奏/移动云盘专站（可与 uc/quark 组合，如 "uc,fj"）。
+  双模式验证语义为"或"：UC 或夸克任一能播即保留。
+- uc_cookie / quark_cookie 是可选的自有账号 Cookie，默认留空即可。
 """
 
 import sys
@@ -38,7 +40,7 @@ import re
 import threading
 import queue as _queue
 import urllib.error
-from urllib.parse import quote, unquote, urlencode
+from urllib.parse import quote, unquote, urlencode, urljoin
 from concurrent.futures import ThreadPoolExecutor, wait, as_completed
 
 import requests
@@ -81,7 +83,6 @@ def _is_video_name(name):
 
     return str(name or "").lower().endswith(VIDEO_EXT)
 
-
 PAN_RES = [
     ("UC",   re.compile(r"https?://drive\.uc\.cn/s/[0-9a-zA-Z]+(?:\?pwd=\w+)?")),
     ("夸克",  re.compile(r"https?://pan\.quark\.cn/s/[0-9a-zA-Z]+(?:\?pwd=\w+)?")),
@@ -90,6 +91,7 @@ PAN_RES = [
     ("天翼",  re.compile(r"https?://cloud\.189\.cn/(?:t/|web/share\?code=)[\w]+")),
     ("阿里",  re.compile(r"https?://(?:www\.)?(?:aliyundrive|alipan)\.com/s/[\w]+")),
     ("移动",  re.compile(r"https?://caiyun\.139\.com/[\w/]+")),
+
     ("小飞机", re.compile(r"https?://share\.feijipan\.com/s/[A-Za-z0-9]+")),
     ("蓝奏",  re.compile(r"https?://[a-z0-9.\-]*lanzou[a-z]*\.(?:com|net|org|cn)/[^\s\"'<>]+")),
     ("移动云盘", re.compile(r"https?://yun\.139\.com/shareweb/#?/?w?/i/[A-Za-z0-9]+")),
@@ -387,7 +389,7 @@ class QuarkDrive:
                 break
             page += 1
 
-
+    # ---------- 播放链：匿名直链（免登） ----------
     def _warm_session(self, pwd_id, stoken):
 
         names = set()
@@ -421,7 +423,7 @@ class QuarkDrive:
         url = f"{self.PC_API}/file/download?pr={self.DL_PR}&fr={fr}"
         try:
             if anonymous:
-
+         
                 hdrs = self._headers()
                 hdrs["Content-Type"] = "application/json; charset=utf-8"
                 resp = requests.post(url, json=body, headers=hdrs, timeout=20)
@@ -445,7 +447,7 @@ class QuarkDrive:
         return self.download_info(pwd_id, fid, fid_token).get("url", "") or ""
 
     def play_anonymous(self, pwd_id, fid, fid_token):
-
+ 
         dl = self.download_url_anon(pwd_id, fid, fid_token)
         if not dl:
             return {"parse": 0, "url": "", "header": self._headers()}
@@ -457,7 +459,7 @@ class QuarkDrive:
         return {"parse": 0, "url": dl, "header": h}
 
     def stream_alive(self, dl, timeout=6):
-
+       
         if not dl:
             return False
         h = {"User-Agent": PC_UA, "Accept-Encoding": "identity",
@@ -483,7 +485,12 @@ class QuarkDrive:
             return False
 
 
-
+HLS_RELAY_MAX_ITEMS = 8
+HLS_RELAY_PREFETCH = 6
+HLS_RELAY_POLL_S = 1.0
+HLS_RELAY_WAIT_S = 6.0
+HLS_RELAY_PREFETCH_BYTES = 16 * 1024 * 1024
+RELAY_WINDOW_BYTES = 16 * 1024 * 1024
 class LocalStreamProxy:
     _inst = None
 
@@ -497,6 +504,7 @@ class LocalStreamProxy:
         self._srv = None
         self._port = 0
         self._items = {}
+        self._hls_items = {}
         self._seq = 0
         self._lock = threading.Lock()
         self.thread = 96        
@@ -504,7 +512,6 @@ class LocalStreamProxy:
         self.readahead = 8      
         self.hedge_after = 1.5  
         self.max_rescue = 4     
-        self.cache = 64 * 1024 * 1024  
 
     # ---------- 服务端 ----------
     def _ensure_server(self):
@@ -737,53 +744,13 @@ class LocalStreamProxy:
             except Exception:
                 pass
 
-    @staticmethod
-    def _cache_get(it, idx):
-
-        lock = it.setdefault("_cache_lock", threading.Lock())
-        cache = it.setdefault("_cache", {})
-        with lock:
-            data = cache.get(idx)
-            if data is not None:
-                cache.pop(idx, None)
-                cache[idx] = data       
-            return data
-
-    def _cache_put(self, it, idx, data):
-
-        if not data or idx < int(it.get("_played_upto") or 0):
-            return             
-        lock = it.setdefault("_cache_lock", threading.Lock())
-        cache = it.setdefault("_cache", {})
-        limit = int(getattr(self, "cache", 64 * 1024 * 1024) or 0)
-        if limit < len(data):
-            return
-        with lock:
-            if idx in cache:
-                return
-            cache[idx] = data
-            it["_cache_bytes"] = int(it.get("_cache_bytes") or 0) + len(data)
-            while it["_cache_bytes"] > limit and len(cache) > 1:
-                oldest = next(iter(cache))  
-                old = cache.pop(oldest)
-                it["_cache_bytes"] -= len(old)
-
-    @staticmethod
-    def _cache_drop(it, idx):
-
-        lock = it.setdefault("_cache_lock", threading.Lock())
-        cache = it.setdefault("_cache", {})
-        with lock:
-            data = cache.pop(idx, None)
-            if data is not None:
-                it["_cache_bytes"] = max(0, int(it.get("_cache_bytes") or 0) - len(data))
-                it["_played_upto"] = max(int(it.get("_played_upto") or 0), idx + 1)
-
     def _pump(self, it, wfile, start, end):
 
         W = max(1, min(int(self.thread or 96), 128))
         B = max(32768, int(self.block or 65536))
-        prefetch = W * max(1, min(8, int(getattr(self, "readahead", 8) or 8)))
+        readahead = max(1, min(8, int(getattr(self, "readahead", 8) or 8)))
+
+        prefetch = max(2, min(W * readahead, RELAY_WINDOW_BYTES // B))
         hedge_after = max(0.8, float(getattr(self, "hedge_after", 1.5) or 1.5))
         max_rescue = max(1, min(8, int(getattr(self, "max_rescue", 4) or 4)))
         logical_total = max(0, self._total_size(it) - int(it.get("shift") or 0))
@@ -794,21 +761,15 @@ class LocalStreamProxy:
             return
         cond = threading.Condition()
         done = {}                   
+        ready = {}                  
         active = {}                 
         state = {"next": 0, "claim": 0, "stop": False, "client_gone": False,
                  "rescues": 0, "cond": cond}
 
-        pump_lock = it.setdefault("_cache_lock", threading.Lock())
+        pump_lock = it.setdefault("_pump_lock", threading.Lock())
         with pump_lock:
             previous = it.get("_pump_state")
             it["_pump_state"] = state
-            played_upto = int(it.get("_played_upto") or 0)
-
-            it["_played_upto"] = first_block if first_block < played_upto else played_upto
-            cache = it.setdefault("_cache", {})
-            for old_idx in [k for k in cache if k < it["_played_upto"]]:
-                old = cache.pop(old_idx)
-                it["_cache_bytes"] = max(0, int(it.get("_cache_bytes") or 0) - len(old))
         if previous is not None:
             with previous["cond"]:
                 previous["stop"] = True
@@ -820,9 +781,6 @@ class LocalStreamProxy:
             while state["claim"] < nblocks and state["claim"] < state["next"] + prefetch:
                 idx = state["claim"]
                 state["claim"] += 1
-                if self._cache_get(it, first_block + idx) is not None:
-                    done[idx] = True
-                    continue
                 active[idx] = {"running": 1, "started": now, "retried": False}
                 return idx, False
             if state["rescues"] < max_rescue:
@@ -866,8 +824,6 @@ class LocalStreamProxy:
                     s = global_idx * B
                     e = min(logical_total - 1, s + B - 1)
                     data = self._fetch_block(sess, it, s, e) if sess is not None else b""
-                    if data:
-                        self._cache_put(it, global_idx, data)
                     with cond:
                         if rescued:
                             state["rescues"] = max(0, state["rescues"] - 1)
@@ -876,7 +832,8 @@ class LocalStreamProxy:
                             meta["running"] = max(0, meta["running"] - 1)
                         if idx not in done:
                             if data:
-                                done[idx] = True        # 原请求与补拉谁先到就用谁
+                                done[idx] = True        
+                                ready[global_idx] = data
                                 active.pop(idx, None)
                             elif meta is not None and meta["running"] <= 0:
                                 done[idx] = False
@@ -896,7 +853,7 @@ class LocalStreamProxy:
                 data = None
                 with cond:
                     while state["next"] < nblocks and not state["stop"]:
-                        data = self._cache_get(it, first_block + state["next"])
+                        data = ready.get(first_block + state["next"])
                         if data is not None or state["next"] in done:
                             break
                         cond.wait(0.3)
@@ -906,6 +863,7 @@ class LocalStreamProxy:
                     if data is None:
                         break               
                     state["next"] = idx + 1
+                    ready.pop(first_block + idx, None)
                     cond.notify_all()
                 global_idx = first_block + idx
                 block_start = global_idx * B
@@ -915,23 +873,324 @@ class LocalStreamProxy:
                     break
                 wfile.write(data[out_start - block_start:out_end - block_start + 1])
                 wfile.flush()
-                self._cache_drop(it, global_idx)
         except Exception:
             pass
         finally:
             with cond:
-                if state["next"] >= nblocks:
-                    state["stop"] = True
-                else:
-
-                    state["client_gone"] = True
+                state["stop"] = True
                 cond.notify_all()
+            ready.clear()       
+
+
+
+
+    def register_hls(self, url, headers=None, refresh=None):
+
+        if not url or not self._ensure_server():
+            return ""
+        with self._lock:
+            self._seq += 1
+            sid = "%08x" % ((self._seq * 2654435761) & 0xFFFFFFFF)
+            self._hls_items[sid] = {
+                "url": url, "headers": dict(headers or {}), "refresh": refresh,
+                "segments": [], "complete": False, "target": 6,
+                "buffer": {}, "inflight": set(), "cursor": 0,
+                "cond": threading.Condition(), "stop": False,
+                "born": time.time(), "last": time.time()}
+            while len(self._hls_items) > HLS_RELAY_MAX_ITEMS:
+                _old = min(self._hls_items.keys(),
+                           key=lambda k: self._hls_items[k].get("last", 0))
+                if _old == sid:
+                    break
+                self._hls_drop(_old)
+
+        try:
+            self._hls_poll(self._hls_items[sid])
+        except Exception:
+            pass
+        threading.Thread(target=self._hls_pump, args=(sid,), daemon=True).start()
+        return sid
+
+    def _hls_drop(self, sid):
+        it = self._hls_items.pop(sid, None)
+        if not it:
+            return
+        try:
+            with it["cond"]:
+                it["stop"] = True
+                it["buffer"].clear()
+                it["cond"].notify_all()
+        except Exception:
+            pass
+
+    @staticmethod
+    def _hls_parse(text, base=""):
+
+        segs = []
+        tags = []
+        dur = 0.0
+        complete = False
+        target = 0
+        for raw in (text or "").splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            if line.startswith("#EXT-X-ENDLIST"):
+                complete = True
+                continue
+            if line.startswith("#EXT-X-TARGETDURATION:"):
+                try:
+                    target = max(target, int(float(line.split(":", 1)[1].strip())))
+                except Exception:
+                    pass
+                continue
+            if line.startswith("#EXTINF:"):
+                try:
+                    dur = float(line.split(":", 1)[1].split(",", 1)[0].strip())
+                except Exception:
+                    dur = 0.0
+                continue
+            if line.startswith("#"):
+                if line.startswith("#EXT-X-DISCONTINUITY"):
+                    tags.append(line)
+                continue
+            segs.append({"url": urljoin(base, line) if base else line,
+                         "dur": dur, "tags": list(tags)})
+            tags = []
+            dur = 0.0
+        if not target and segs:
+            target = int(max(s["dur"] for s in segs) + 0.999)
+        return segs, complete, max(1, target)
+
+    @staticmethod
+    def _hls_get(url, headers=None, timeout=15):
+
+        r = requests.get(url, headers=dict(headers or {}), timeout=(8, timeout))
+        if r.status_code not in (200, 206):
+            raise IOError("upstream %s" % r.status_code)
+        return r.content
+
+    def _hls_poll(self, it):
+
+        text = b""
+        try:
+            text = self._hls_get(it["url"], it["headers"], 15)
+        except Exception:
+            text = b""
+        if not text:
+            fn = it.get("refresh")
+            if fn:
+                try:
+                    rv = fn()
+                    if isinstance(rv, dict):
+                        nu = rv.get("url") or ""
+                        nh = rv.get("headers") or {}
+                    elif isinstance(rv, (tuple, list)):
+                        nu = rv[0] if rv else ""
+                        nh = rv[1] if len(rv) > 1 else {}
+                    else:
+                        nu, nh = rv or "", {}
+                    if nu:
+                        it["url"] = nu
+                        it["headers"] = dict(nh or {})
+                except Exception:
+                    pass
+                try:
+                    text = self._hls_get(it["url"], it["headers"], 15)
+                except Exception:
+                    text = b""
+        if not text:
+            return False
+        segs, complete, target = self._hls_parse(
+            text.decode("utf-8", "replace"), it.get("url") or "")
+        with it["cond"]:
+            it["segments"] = segs
+            it["complete"] = complete
+            it["target"] = max(int(it.get("target") or 1), target)
+            it["cond"].notify_all()
+        self._hls_prefetch(it)
+        return True
+
+    def _hls_pump(self, sid):
+
+        while True:
+            it = self._hls_items.get(sid)
+            if not it or it.get("stop"):
+                break
+            try:
+                self._hls_poll(it)
+            except Exception:
+                pass
+            try:
+                with it["cond"]:
+                    it["cond"].wait(HLS_RELAY_POLL_S)
+            except Exception:
+                pass
+
+    def _hls_prefetch(self, it):
+
+        with it["cond"]:
+            segs = it["segments"]
+            cursor = int(it.get("cursor") or 0)
+            want = []
+
+            _avg = int(it.get("avg_seg") or 0)
+            _bytes = 0
+            for i in range(len(segs)):
+                if i in it["buffer"] or i in it["inflight"]:
+                    continue
+                if i < cursor:
+                    continue
+
+                if i >= cursor + HLS_RELAY_PREFETCH:
+                    break
+                if _avg and _bytes + _avg * 5 // 4 > HLS_RELAY_PREFETCH_BYTES:
+                    break
+                want.append(i)
+                _bytes += _avg or HLS_RELAY_PREFETCH_BYTES
+            for i in want:
+                it["inflight"].add(i)
+        for i in want:
+            if it.get("stop"):
+                return
+            threading.Thread(target=self._hls_fetch_seg,
+                             args=(it, i), daemon=True).start()
+
+    def _hls_fetch_seg(self, it, idx):
+
+        try:
+            with it["cond"]:
+                segs = it["segments"]
+            if idx >= len(segs):
+                return
+            data = b""
+            try:
+                data = self._hls_get(segs[idx]["url"], it["headers"], 20)
+            except Exception:
+                data = b""
+            with it["cond"]:
+                it["inflight"].discard(idx)
+                if data:
+                    if idx >= int(it.get("cursor") or 0) - 1:
+                        it["buffer"][idx] = data
+                    _n = int(it.get("seg_n") or 0) + 1
+                    _b = int(it.get("seg_b") or 0) + len(data)
+                    it["seg_n"] = _n
+                    it["seg_b"] = _b
+                    it["avg_seg"] = int(_b / max(_n, 1))
+                it["cond"].notify_all()
+        except Exception:
+            try:
+                with it["cond"]:
+                    it["inflight"].discard(idx)
+            except Exception:
+                pass
+
+    def _hls_playlist(self, sid, handler):
+
+        it = self._hls_items.get(sid)
+        if not it:
+            handler.send_response(404)
+            handler.send_header("Content-Length", "0")
+            handler.end_headers()
+            return
+        it["last"] = time.time()
+        with it["cond"]:
+            segs = list(it["segments"])
+            complete = bool(it.get("complete"))
+            target = int(it.get("target") or 1)
+        lines = ["#EXTM3U", "#EXT-X-TARGETDURATION:%d" % max(1, target),
+                 "#EXT-X-MEDIA-SEQUENCE:0"]
+        for i, s in enumerate(segs):
+            for t in (s.get("tags") or ()):
+                lines.append(t)
+            lines.append("#EXTINF:%.3f," % float(s.get("dur") or 0.0))
+            lines.append("%s/hs/%s/%d" % (self.base_url(), sid, i))
+        if complete:
+            lines.append("#EXT-X-ENDLIST")
+        body = ("\n".join(lines) + "\n").encode("utf-8")
+        handler.send_response(200)
+        handler.send_header("Content-Type", "application/vnd.apple.mpegurl")
+        handler.send_header("Content-Length", str(len(body)))
+        handler.send_header("Cache-Control", "no-store")
+        handler.end_headers()
+        handler.wfile.write(body)
+
+    def _hls_segment(self, sid, idx, handler):
+
+        it = self._hls_items.get(sid)
+        if not it:
+            handler.send_response(404)
+            handler.send_header("Content-Length", "0")
+            handler.end_headers()
+            return
+        it["last"] = time.time()
+        data = None
+        _need_refill = False
+        with it["cond"]:
+
+            _reach = int(it.get("cursor") or 0) + HLS_RELAY_PREFETCH - 1
+
+        deadline = time.time() + (HLS_RELAY_WAIT_S if idx <= _reach else 0.0)
+        while True:
+            with it["cond"]:
+                if idx in it["buffer"]:
+                    data = it["buffer"].pop(idx)
+                    it["cursor"] = max(int(it.get("cursor") or 0), idx + 1)
+                    _need_refill = True
+                    break
+                if it.get("stop") or time.time() >= deadline:
+                    break
+                it["cond"].wait(0.2)
+        if data is None:
+            try:
+                with it["cond"]:
+                    segs = it["segments"]
+                if idx < len(segs):
+                    data = self._hls_get(segs[idx]["url"], it["headers"], 20)
+            except Exception:
+                data = None
+            if data:
+                with it["cond"]:
+                    it["cursor"] = max(int(it.get("cursor") or 0), idx + 1)
+        if _need_refill:
+
+            try:
+                self._hls_prefetch(it)
+            except Exception:
+                pass
+        if not data:
+            handler.send_response(502)
+            handler.send_header("Content-Length", "0")
+            handler.end_headers()
+            return
+        handler.send_response(200)
+        handler.send_header("Content-Type", "video/mp2t")
+        handler.send_header("Content-Length", str(len(data)))
+        handler.send_header("Cache-Control", "no-store")
+        handler.end_headers()
+        handler.wfile.write(data)
 
     # ---------- 请求处理 ----------
     def _handle(self, handler):
         try:
             path = handler.path.split("?")[0].strip("/")
             parts = path.split("/")
+            if len(parts) == 2 and parts[0] == "h":
+                self._hls_playlist(parts[1], handler)
+                return
+            if len(parts) == 3 and parts[0] == "hs":
+                try:
+                    idx = int(parts[2])
+                except Exception:
+                    idx = -1
+                if idx < 0:
+                    handler.send_response(404)
+                    handler.send_header("Content-Length", "0")
+                    handler.end_headers()
+                    return
+                self._hls_segment(parts[1], idx, handler)
+                return
             if len(parts) != 2 or parts[0] not in ("s", "probe"):
                 handler.send_response(404)
                 handler.send_header("Content-Length", "0")
@@ -982,6 +1241,9 @@ class LocalStreamProxy:
 
 
 
+
+#<<SECTION:AES>>
+# ---------------------------------------------------------------- 纯 Python AES
 _SBOX = [
     0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
     0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
@@ -1040,9 +1302,9 @@ def _expand_key(key):
 
 
 def _encrypt_block(block, w, nr):
-
+    # 状态列主序: s[r][c] = block[4*c + r]
     s = [list(block[i::4]) for i in range(4)]
-
+    # 初始 AddRoundKey
     for c in range(4):
         for r in range(4):
             s[r][c] ^= w[c][r]
@@ -1051,7 +1313,7 @@ def _encrypt_block(block, w, nr):
             for c in range(4):
                 s[r][c] = _SBOX[s[r][c]]
         for r in range(1, 4):
-            s[r] = s[r][r:] + s[r][:r]        
+            s[r] = s[r][r:] + s[r][:r]        # 正向 ShiftRows: 左旋 r
         if rnd != nr:
             for c in range(4):
                 a = [s[r][c] for r in range(4)]
@@ -1252,7 +1514,7 @@ class FeijipanDrive:
         return uuid_, p
 
     def list_videos(self, share_url, limit=0, code=None, timeout=20):
-        """返回 [{'file_name','fid','size','link_id'}]"""
+
         m = self.SHARE_RE.search(share_url or "")
         if not m:
             return []
@@ -1282,7 +1544,7 @@ class FeijipanDrive:
         return out
 
     def play(self, fid, link_id, uuid_=None, timeout=20):
-        """取 302 直链 → {'parse':0,'url':..,'header':{..}}"""
+
         import time as _t
         uuid_ = uuid_ or self._uuid()
         ms = int(_t.time() * 1000)
@@ -1310,6 +1572,8 @@ class FeijipanDrive:
         return {"parse": 0, "msg": "小飞机直链获取失败（分享可能已失效或需登录）"}
 
 
+
+# ---- 蓝奏云 HTTP 层（urllib + cookiejar；实测 acw_sc__v2 挑战只有这样能过） ----
 _LZ_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.39 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.39")
 BROWSER_HEADERS = {
@@ -1436,9 +1700,9 @@ def _lz_get_html(url, referer=None, timeout=20):
     return st, h, t
 
 
-
+# ------------------------------------------------------------------ 工具
 def _lz_split_share(url):
-
+    """'https://www.lanzoux.com/b60586' → ('https://www.lanzoux.com', 'b60586')"""
     url = (url or "").strip()
     m = re.match(r"^(https?://[^/]+)/(.*)$", url)
     if not m:
@@ -1463,7 +1727,7 @@ def _lz_list_files(share_url, pwd=None, timeout=20):
         info["err"] = "分享已失效"
         return False, info
 
-
+    # --- 需要提取码的页面 ---
     if "filemoreajax.php" in t or "pwdload" in t or "passwddiv" in t:
 
         vardefs = dict(re.findall(r"var\s+(\w+)\s*=\s*'([^']*)'", t))
@@ -1514,7 +1778,7 @@ def _lz_list_files(share_url, pwd=None, timeout=20):
         info["files"] = files
         return True, info
 
-
+    # --- 无提取码：分享页即文件页 ---
     if "<iframe" in t:
         ttl = _lz_first(t, r"<title>(.*?)</title>", "") or ""
         size = _lz_first(t, r"大小\W*([0-9.]+\s*[BKMG]+)", "")
@@ -1522,6 +1786,7 @@ def _lz_list_files(share_url, pwd=None, timeout=20):
                           "size": size, "time": "", "icon": ""}]
         return True, info
 
+    # --- 文件夹分享 ---
     subs = re.findall(r'(?:folderlink|mbxfolder).+?href="/([^"]+)"', t)
     if subs:
         info["folder"] = True
@@ -1617,7 +1882,7 @@ def _lz_file_url(host, file_id, timeout=20):
                     return True, {"url": j3["url"], "http": st5}
                 last_err = "验证页 ajax 失败: %s" % b5[:160].decode("utf-8", "replace")
                 continue
-
+        # 触发验证
         try:
             j2 = json.loads(t4)
         except Exception:
@@ -1804,6 +2069,7 @@ class YidongDrive:
         return {"parse": 0, "url": url, "header": {"User-Agent": self._HEADERS["User-Agent"]}}
 
 
+# ===================== 新增段结束 =====================
 
 SITES = [
 
@@ -1834,6 +2100,7 @@ SITES = [
     {"id": "盘搜2", "name": "盘搜2", "type": "pansou", "site": ["https://so.252035.xyz"]},
     {"id": "盘搜3", "name": "盘搜3", "type": "pansou", "site": ["https://pan.ailinux.de"]},
     {"id": "大盘搜", "name": "大盘搜", "type": "dapanso", "site": ["https://dapanso.com"]},
+
     {"id": "皮搜",  "name": "皮搜", "type": "psou", "site": ["https://psou.cc"]},
     {"id": "小云搜", "name": "小云搜", "type": "yunso", "site": ["https://www.yunso.net"]},
     {"id": "花园", "name": "花园", "type": "gardenmix",
@@ -1897,8 +2164,6 @@ FILTERS_WOGG = {
 }
 
 
-
-# 各站点适配器
 
 def _abs(base, href):
     if not href:
@@ -2018,7 +2283,6 @@ def maccms_categories(site):
     return FILTERS_WEBSHARE["cateId"]
 
 
-
 CAT_ALIASES = {
     "1":  ("电影", "影片"),
     "2":  ("剧集", "电视剧", "连续剧"),
@@ -2091,6 +2355,7 @@ def resolve_webshare_cat(site, std_id):
     return tmap.get(str(std_id))
 
 
+
 WOGG_FALLBACK_MAP = {"1": "1", "2": "2", "3": "4", "4": "3", "26": "6"}
 
 def wogg_type_map(site):
@@ -2161,7 +2426,7 @@ def maccms_category_url(site, cat_id, pg, extend, index_php=False):
     year = extend.get("year", "") or ""
     by = extend.get("by", "") or ""
     if site["type"] == "wogg":
-        # 标准 vodshow 位序：id-area-by-class-lang-letter-level-page-year
+
         pre = "/index.php" if index_php else ""
         return f"{site['url']}{pre}/vodshow/{cat_id}-{area}-{by}-{cls}-----{pg}---{year}.html"
     if cls or area or year or by:
@@ -2199,7 +2464,7 @@ def maccms_parse_list(site, html):
                 "vod_pic": (pic.get("data-src") or pic.get("data-original") or pic.get("src")) if pic else "",
                 "vod_remarks": remark.get_text(strip=True) if remark else "",
             })
-    if not vods:  # wogg 布局差异兜底
+    if not vods:  
         for item in soup.select(".module-card-item, .module-search-item, .module-items .module-item"):
             link = item.select_one("a")
             pic = item.select_one("img")
@@ -2279,6 +2544,7 @@ def maccms_detail_pans(site, detail_url):
     return found, html
 
 
+# ----- 卡卡（kkpans API） -----
 def kkpan_search(site, key, pg):
     url = f"{site['url']}/api/resources/public?page={pg}&limit=24&search={quote(key)}"
     data = json.loads(http_get(site["session"], url))
@@ -2314,6 +2580,7 @@ def kkpan_detail(site, real_id):
     return pans, d.get("description", "") or d.get("file_name", "")
 
 
+# ----- 即刻（uuuka API） -----
 _JK_STRIP_RE = re.compile(r"[\s\-_·:：,，.。!！?？'\"“”‘’()（）\[\]【】《》<>]+")
 
 
@@ -2355,7 +2622,6 @@ PANSOU_KINDS = [
     ("蓝奏",    re.compile(r"https?://[a-z0-9.\-]*lanzou[a-z]*\.(?:com|net|org|cn)/")),
     ("移动云盘", re.compile(r"https?://yun\.139\.com/shareweb/")),
 ]
-
 
 
 _DAPANSO_LINK = re.compile(r'href="(https?://(?:pan\.quark\.cn|drive\.uc\.cn|caiyun\.139\.com)/s?/[\w?=&\-]+)"')
@@ -2417,6 +2683,7 @@ def pansou_search(site, key, pg):
             vods.append({"vod_id": u, "vod_name": note or u,
                          "vod_pic": "", "vod_remarks": kind + "免登"})
     return vods
+
 
 
 FREE_KINDS = ("UC", "夸克", "小飞机", "蓝奏", "移动云盘")
@@ -2500,7 +2767,6 @@ def psou_search(site, key, pg):
     return vods
 
 
-
 def yunso_search(site, key, pg):
     data = json.loads(http_get(site["session"],
                                f"{site['url']}/api/Core/search2?wd={quote(key)}"))
@@ -2539,6 +2805,7 @@ def jike_category(site, tid, pg, extend):
     return vods
 
 
+# ----- 趣盘（funletu API） -----
 def qupan_search(site, key, pg):
     body = {"keyword": key, "categoryid": 0, "filetypeid": 1, "courseid": 1,
             "page": pg, "pageSize": 15, "sortBy": "sort", "order": "desc", "offset": 0}
@@ -2562,6 +2829,7 @@ def qupan_search(site, key, pg):
     return vods
 
 
+# ----- 爱盼（aipan API） -----
 def aipan_search(site, key, pg):
     data = json.loads(http_get(site["session"], f"{site['url']}/api/movies/search?q={quote(key)}"))
     return [{"vod_id": f"ap:{m.get('id')}",
@@ -2599,6 +2867,7 @@ def aipan_detail(site, real_id):
     return pans, data.get("synopsis", "")
 
 
+# ----- 觅盘（mipan，已换 PanSou 系后端，需 token） -----
 def _mipan_token(site):
     if site.get("_token"):
         return site["_token"]
@@ -2654,7 +2923,7 @@ def mipan_search(site, key, pg):
     return vods
 
 
-
+# ----- 指南（wordpress） -----
 ZHINAN_CATS = [{"n": "最新", "v": "zuixin"}, {"n": "电影", "v": "dianying"},
                {"n": "剧集", "v": "juji"}, {"n": "TOP250", "v": "top250"}]
 
@@ -2701,9 +2970,7 @@ _G_TAG = re.compile(r"^(?:\d{4}|\d{1,4}[-~]\d{1,4}|\d{1,3}|\d+[-]\d+|S\d{2}E\d{2
                     r"1080P|720P|2160P|480P|4K|2K|HDR|60FPS|国语|粤语|简体|繁体|简繁|双语|内嵌|外挂|"
                     r"字幕|生肉|熟肉|CH|JP|全集|合集|完结|连载|番剧|国漫|日漫|剧场版|动画|漫画|"
                     r"特摄|日剧|美剧|剧集|综艺|音乐|游戏|其他|TV|OVA|OAD|SP|Movie|NCOP|NCED)$", re.I)
-
 _G_GRP = re.compile(r"(?:字幕社|字幕组|制作组|压制组|Raw|Sub|Fansub|\d{4}(?:春|夏|秋|冬)(?:季|新)(?:日剧|日漫|新番|档))", re.I)
-
 _G_EP = re.compile(r"^(?:第?\s*\d{1,4}\s*[话集期回]|E[Pp]?\d{1,3})$")
 
 
@@ -2739,6 +3006,7 @@ def _garden_clean_title(title):
     return re.sub(r"^[【\[]|[]】]$", "", title.strip())[:36]
 
 
+# ----- 海报三源（AniList → Kitsu → Bangumi，全部 30 分钟缓存含未命中负缓存） -----
 _G_POSTER_CACHE = {}
 
 
@@ -3008,7 +3276,7 @@ def gardenmix_category(site, tid, pg, extend):
     return garden_category(site, tid, pg, ext)
 
 
-
+# ----- 双星（star2.cn） -----
 def shuangxing_search(site, key, pg):
     html = http_get(site["session"], f"{site['url']}/search/?keyword={quote(key)}&page={pg}")
     return _html_link_parse(site, html)
@@ -3045,7 +3313,7 @@ def _html_link_parse(site, html):
     return vods[:60]
 
 
-
+# ----- Xiuno BBS 论坛站（通用论坛爬虫） -----
 BBS_REPLY_TEXTS = ["感谢楼主分享！", "这个资源太棒了！", "已收藏，谢谢！",
                    "不错的资源，支持一下", "楼主辛苦了！", "内容很有用，感谢分享"]
 ALERT_SEL = ("div.message > div > div.alert, div.message > div.alert, "
@@ -3134,11 +3402,13 @@ def page_detail_pans(site, page_url):
                         parts.append(href + " " + al.get_text(" ", strip=True))
                 parts.append(al.get_text(" ", strip=True))
             text = "\n".join(parts) or html
-
+    # 链接+提取码合并为 ?pwd=
     text = re.sub(r"(https?://[^\s\"'<>]+)[\s\S]{0,30}?提取码[\s:：]*([a-zA-Z0-9]{4})",
                   lambda mm: mm.group(1) + "?pwd=" + mm.group(2), text)
     return _extract_pans(text), html
 
+
+# 聚合 Spider
 
 class Spider(Spider):
     def getDependence(self):
@@ -3151,6 +3421,7 @@ class Spider(Spider):
             ext = {}
         self.uc = UCDrive(ext.get("uc_cookie", "") or ext.get("cookie", ""))
         self.quark = QuarkDrive(ext.get("quark_cookie", "") or ext.get("cookie", ""))
+
         self.fj = FeijipanDrive()      
         self.lz = LanzouDrive()        
         self.yd = YidongDrive()        
@@ -3192,6 +3463,7 @@ class Spider(Spider):
             return "网盘"
         return "+".join(sorted(self.mode_pans)) + "免登"
 
+    # ---------- UC免登专站：有效性验证 ----------
     UC_SRC = ["木偶", "玩偶", "多多", "欧歌", "二小", "花卷", "虎斑", "快映", "卡卡"]
     SEARCH_TIMEOUT = 10  
     VERIFY_TIMEOUT = 12  
@@ -3368,8 +3640,10 @@ class Spider(Spider):
     def _verify_mixed(self, vods, check_play=True, timeout=VERIFY_TIMEOUT, workers=16, enough=0):
 
         out = []
+
         kinds = tuple(sorted(self.mode_pans)) if self.mode_pans else (
             "UC", "夸克", "小飞机", "蓝奏", "移动云盘")
+
         timeout = timeout * max(1, len(kinds))
         def work(v):
             return self._verify_one(v, kinds, check_play)
@@ -3423,6 +3697,7 @@ class Spider(Spider):
 
     def localProxy(self, params):
         return []
+
 
     UC_CLASSES = [{"type_id": "UC首页", "type_name": "推荐"},
                   {"type_id": "1", "type_name": "电影"}, {"type_id": "2", "type_name": "剧集"},
@@ -3792,7 +4067,7 @@ class Spider(Spider):
             pass
         return ""
 
-
+    # ---------- 详情：通用网盘链接提取 + UC 展开 ----------
     def detailContent(self, array):
         if not array:
             return {"list": []}
@@ -3863,7 +4138,7 @@ class Spider(Spider):
                 title, pic, content = tagged or _LINK_TITLES.get(real_id, ""), "", ""
             elif t == "pomo":
                 pans, title, pic, content = pomo_detail(site, real_id)
-            else:  
+            else:  # bbs / zhinan / shuangxing：详情页通用正则
                 pans, raw_html = page_detail_pans(site, real_id)
                 title, pic, content = "", "", ""
                 if BeautifulSoup is not None:
@@ -3880,7 +4155,7 @@ class Spider(Spider):
         except Exception:
             return {"list": []}
 
-
+    # ---------- 选集显示名：跟随剧名 + 集数 + 清晰度 + 文件大小 ----------
     @staticmethod
     def _fmt_size(sz):
         try:
@@ -4086,7 +4361,7 @@ class Spider(Spider):
         return {"vod_id": vod_id, "vod_name": title, "vod_pic": pic, "vod_content": content,
                 "vod_play_from": "$$$".join(play_from), "vod_play_url": "$$$".join(play_url)}
 
-
+    # ---------- 播放：夸克（直链 + 单连接限速加速） ----------
     def _slow_link(self, url, headers, probe=98304, budget=0.35):
 
         ent = self._slow_cache.get(url)
@@ -4187,6 +4462,47 @@ class Spider(Spider):
         except Exception:
             return direct
 
+    def _yd_relay_play(self, rst, fid, link_id):
+
+        try:
+            u = (rst or {}).get("url") or ""
+            if not u or ".m3u8" not in u:
+                return rst
+            if not getattr(self, "accel_on", True):
+                return rst
+            hd = dict((rst or {}).get("header") or {})
+            try:
+                txt = self.proxy._hls_get(u, hd, 15)
+            except Exception:
+                return rst
+            if txt[:7] != b"#EXTM3U":
+                return rst
+            segs, _c, _t = self.proxy._hls_parse(
+                txt.decode("utf-8", "replace"), u)
+            if not segs:
+                return rst
+            try:
+                probe = self.proxy._hls_get(segs[0]["url"], hd, 15)
+            except Exception:
+                probe = b""
+            if not probe:
+                return rst
+
+            def _refresh():
+                try:
+                    r2 = self.yd.play(fid, link_id)
+                    return {"url": (r2 or {}).get("url") or "",
+                            "headers": dict((r2 or {}).get("header") or {})}
+                except Exception:
+                    return "", {}
+            sid = self.proxy.register_hls(u, hd, refresh=_refresh)
+            if not sid:
+                return rst
+            return {"parse": 0, "url": "%s/h/%s" % (self.proxy.base_url(), sid),
+                    "header": {}}
+        except Exception:
+            return rst
+
     @staticmethod
     def _with_iso_format(result, file_name=""):
 
@@ -4194,7 +4510,7 @@ class Spider(Spider):
             result["format"] = "video/x-iso"
         return result
 
-
+    # ---------- 播放：UC 三级回退 ----------
     def playerContent(self, flag, play_id, vipFlags):
 
         if flag == "直连":
@@ -4250,7 +4566,9 @@ class Spider(Spider):
                     items = self.yd.list_videos(play_id, limit=1)
                     if items:
                         it = items[0]
-                        rst = self.yd.play(it["fid"], it["link_id"])
+                        rst = self._yd_relay_play(
+                            self.yd.play(it["fid"], it["link_id"]),
+                            it["fid"], it["link_id"])
                         return self._with_iso_format(rst, it.get("file_name"))
                 except Exception:
                     pass
@@ -4259,7 +4577,7 @@ class Spider(Spider):
         if play_id.endswith(".htm") or "分享$" in flag + play_id or play_id == "none":
             return {"parse": 0, "msg": "该分享解析失败或为需登录网盘，请重试或换线路"}
         if play_id.startswith("Q~"):
-            # 夸克免登：Q~name__fid+pwd_id+fid_token（与 UC 同构，仅前缀区分）
+
             try:
                 rest = play_id[2:]
                 head, pwd_id, fid_token = rest.rsplit("+", 2)
@@ -4272,7 +4590,7 @@ class Spider(Spider):
             except Exception as e:
                 return {"parse": 0, "msg": f"夸克解析失败: {e}"}
         if play_id.startswith("F~"):
-            # 小飞机免登：F~name__fileId+shareId
+
             try:
                 head, link_id = play_id[2:].rsplit("+", 1)
                 file_name = head.split("__", 1)[0] if "__" in head else ""
@@ -4284,7 +4602,7 @@ class Spider(Spider):
             except Exception as e:
                 return {"parse": 0, "msg": f"小飞机解析失败: {e}"}
         if play_id.startswith("L~"):
-            # 蓝奏云免登：L~name__fileId+host
+
             try:
                 head, host = play_id[2:].rsplit("+", 1)
                 file_name = head.split("__", 1)[0] if "__" in head else ""
@@ -4296,12 +4614,13 @@ class Spider(Spider):
             except Exception as e:
                 return {"parse": 0, "msg": f"蓝奏云解析失败: {e}"}
         if play_id.startswith("Y~"):
-            # 移动云盘免登：Y~name__contentId+linkId（直链是 HLS m3u8）
+
             try:
                 head, link_id = play_id[2:].rsplit("+", 1)
                 file_name = head.split("__", 1)[0] if "__" in head else ""
                 fid = head.split("__", 1)[-1] if "__" in head else head
-                rst = self.yd.play(fid, link_id)
+                rst = self._yd_relay_play(self.yd.play(fid, link_id),
+                                           fid, link_id)
                 if rst.get("url"):
                     return self._with_iso_format(rst, file_name)
                 return {"parse": 0, "msg": "移动云盘线路获取失败，请重试或换集"}
@@ -4309,7 +4628,7 @@ class Spider(Spider):
                 return {"parse": 0, "msg": f"移动云盘解析失败: {e}"}
         parts = play_id.rsplit("+", 4)
         try:
-            if len(parts) >= 3:  # UC：name__fid+pwd_id+fid_token —— 无限免登裸直链（同 jar 的 q() 无限分支）
+            if len(parts) >= 3:  
                 head, pwd_id, fid_token = parts[0], parts[1], parts[2]
                 file_name = head.split("__", 1)[0] if "__" in head else ""
                 fid = head.split("__", 1)[-1] if "__" in head else head
