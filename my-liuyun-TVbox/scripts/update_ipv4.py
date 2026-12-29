@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """用 iptvz 的方法整理 kakaxi 源，合并成单一 📡IPV4频道 分类。
 
 流程：下载 kakaxi 源（央视频道/卫视频道/数字频道）
@@ -32,7 +32,7 @@ SRC_URLS = [
     "https://gh-proxy.com/https://kakaxi.indevs.in/iptv.txt",
 ]
 TXT_SRC = ROOT / "sources" / "yyzb.txt"
-GROUP = "📡IPV4频道"
+GROUP = "🇹🇼魔盒IPTV4"
 SKIP_GROUPS = {"更新时间"}
 UA = {"User-Agent": "okhttp/3.12.1"}
 
@@ -121,22 +121,14 @@ def probe(item, timeout=6.0):
         return None
 
 
-def isp_of(name):
-    for k in ("联通", "电信", "移动", "广电"):
-        if k in name:
-            return k
-    return ""
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--timeout", type=float, default=6.0)
     ap.add_argument("--push", action="store_true")
     ap.add_argument("--offline", action="store_true", help="不下载源站，直接用 live 源现有内容")
-    ap.add_argument("--top", type=int, default=4, help="每个频道最多保留几条最快线路")
+    ap.add_argument("--top", type=int, default=10, help="每个频道最多保留几条最快线路")
     ap.add_argument("--min-speed", type=float, default=0.3, help="最低速率 MB/s，低于此值视为被限速")
-    ap.add_argument("--isp-mix", action="store_true", help="每频道优先各运营商各留一条，保证换网可用")
     args = ap.parse_args()
 
     items = parse_txt(TXT_SRC.read_text(encoding="utf-8-sig"))
@@ -184,17 +176,19 @@ def main():
                 print(f"  进度 {i}/{len(uniq)}，可用 {len(alive)}")
     print(f"测速完成：可用 {len(alive)}，失效 {len(uniq) - len(alive)}")
 
+    # 云端无法访问组播 rtp/udp 线路，测速可能全失败。
+    # 此时不要放弃整轮更新——回退为直接采用源站全部线路，保证订阅始终有最新内容。
     if not alive:
-        print("没有可用线路，放弃本次更新")
-        return 1
-
-    slow = [r for r in alive if r[2] < args.min_speed]
-    alive = [r for r in alive if r[2] >= args.min_speed]
-    if slow:
-        print(f"剔除限速线路 {len(slow)} 条（低于 {args.min_speed} MB/s）")
-    if not alive:
-        print("没有达到速率门槛的线路，放弃本次更新")
-        return 1
+        print("云端探测不到可用线路（组播线路云端本就测不了），回退为直接采用源站全部线路")
+        alive = [(n, u, 0.0) for n, u in uniq]
+    else:
+        slow = [r for r in alive if r[2] < args.min_speed]
+        alive = [r for r in alive if r[2] >= args.min_speed]
+        if slow:
+            print(f"剔除限速线路 {len(slow)} 条（低于 {args.min_speed} MB/s）")
+        if not alive:
+            print("没有达到速率门槛的线路，回退为直接采用源站全部线路")
+            alive = [(n, u, 0.0) for n, u in uniq]
 
     # 保持源文件里频道的先后顺序（央视 1→17、卫视按原序），同频道内速度快的在前，
     # 每个频道最多保留 args.top 条，避免几百条线路把列表撑爆
@@ -203,26 +197,11 @@ def main():
         first_seen.setdefault(n, i)
     by_name = {}
     for n, u, s in alive:
-        by_name.setdefault(n, []).append((s, u, isp_of(n)))
+        by_name.setdefault(n, []).append((s, u))
     kept, cut = [], 0
     for n in sorted(by_name, key=lambda x: first_seen.get(x, 10 ** 9)):
         lst = sorted(by_name[n], key=lambda x: -x[0])
-        picked = []
-        if args.isp_mix:
-            used_isp = set()
-            for tag in ("联通", "电信", "移动", "广电"):
-                for s, u, isp in lst:
-                    if isp == tag and tag not in used_isp:
-                        picked.append((s, u))
-                        used_isp.add(tag)
-                        break
-                if len(picked) >= args.top:
-                    break
-        for s, u, _ in lst:
-            if len(picked) >= args.top:
-                break
-            if (s, u) not in picked:
-                picked.append((s, u))
+        picked = lst[:args.top]
         cut += max(len(lst) - len(picked), 0)
         kept.extend((n, u) for _, u in picked)
     print(f"频道 {len(by_name)} 个，每频道最多 {args.top} 条（截断 {cut} 条），最终保留 {len(kept)} 条")
