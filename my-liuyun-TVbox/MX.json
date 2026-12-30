@@ -12,20 +12,6 @@
   "changeable": 0
 },
 {
-  "key": "瑟瑟直播",
-  "name": "📛TH┃瑟瑟直播",
-  "type": 3,
-  "api": "https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/PY/瑟直播.py",
-  "order_num": 5
-},
-{
-  "key": "传媒聚合",
-  "name": "传媒🥥直播",
-  "type": 3,
-  "api": "https://testingcf.jsdelivr.net/gh/LIUJEI/TB@master/drpy/cmzb.js",
-  "order_num": 5
-},
-{
   "key": "野鸡🐔TV",
   "name": "撸铁🥥野鸡",
   "type": 3,
@@ -258,14 +244,13 @@
 }],
 "ads": ["wan.51img1.com","iqiyi.hbuioo.com","vip.ffzyad.com"],
 "lives": [
+
 {
-    "name":"千寻",
-    "type":0,
-    "url":"http://smzb.bypbwxx.top/zhibo/shengma/%E7%A5%9E%E9%A9%AC99%E7%9B%B4%E6%92%AD.txt",
-    "epg":"http://epg.52sw.top:668/?ch={name}&date={date}",
-    "logo":"https://gongdian.top/tv/taibiao/{name}.png",
-    "playerType":1,
-    "timeout":10
+  "name":"Ⓜ️咪咕秒播migu",
+  "type":0,
+  "url":"http://www.52top.com.cn:678/downloads/migu.txt",
+  "epg":"http://epg.52sw.top:668/?ch={name}&date={date}",
+  "logo":"https://gongdian.top/tv/taibiao/{name}.png"
 },
 {
   "name":"🪼直播线路-CXS",
@@ -280,20 +265,6 @@
   "url":"https://ghfast.top/https://raw.githubusercontent.com/cyh92/live/refs/heads/main/source/migu.txt",
   "epg":"http://epg.52sw.top:668/?ch={name}&date={date}",
   "logo":"https://gongdian.top/tv/taibiao/{name}.png"
-},
-{
-  "name":"Ⓜ️咪咕秒播migu",
-  "type":0,
-  "url":"http://www.52top.com.cn:678/downloads/migu.txt",
-  "epg":"http://epg.52sw.top:668/?ch={name}&date={date}",
-  "logo":"https://gongdian.top/tv/taibiao/{name}.png"
-},
-{
-  "name": "高清•咪咕",
-	"type": 0,
-	"url": "http://www.52top.com.cn:678/list.php?fileid=migu",
-	"epg": "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}",
-  "logo": "https://www.cttv.vip/ys/images/{name}.png"
 },
 {
   "name": "博士•直播",

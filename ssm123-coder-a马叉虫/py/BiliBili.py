@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# B影视 Spider v3.2.2 【极简官方弹幕版】
 
 import copy
 import html
@@ -22,7 +23,7 @@ API = "https://api.bilibili.com"
 UA = "Xiaomi18ProMax"
 
 _DEFAULT_COOKIE = (
-    'SESSDATA=83991add%2C1813842814%2C36df2%2Ac1CjCynp4EIbEPqLX2nliBgWtfS4FOxc3AZ3y9aoPz08rVQ5Osv4nLRVz4qlYb96CRq7YSVnRlUmlsZ3NpdnZFZF92cWkyLXFBM2lUZVpCaFJEWWNzQUU3Q2dGM3FQMjcwRnoxZzhKLUNHQjdPNDRBUGhoN0NxUnBRcXpFSnJWakExakFwSE4yVWxnIIEC;'
+    'SESSDATA=37a9520b%2C1814102574%2C108b5%2Ac1CjDcLQRRRMRjZ-oIwnDcu-T_mjtGJrLiZUG_UxegVbca0HC7oJBC0R512zpryVt3ZfoSVkdfeXpQYkFUVGxycXcxcGU4U0h5d2dqT3NNT09vR3ZnTkN1YjVNVGQ5aGxFRThRWXY4MWc0b2VIUGttR0IyUkNwZVpmQ0huZHlfY21CakhNSnRMeWNnIIEC;'
 )
 
 
@@ -164,13 +165,11 @@ class _Http:
 
 class Spider:
     name = "B影视"
-    version = "3.0.3"
+    version = "3.2.2"
     host = API
-    # ---- 画质开关（添加项，基底原无）----
-    FNVAL_VISION = 143312    # ★大视界开关：8192(智能修复)+131072(大视界) → 下发 122 4K·AI修复轨
 
-    # 各档目标 id：122=4K·AI修复, 120=4K, 116=1080P60, 112=1080P+, 100=智能修复, 80=1080P
-    # 高画质档位下服务端没有时，_generate_mpd 自动兜底到下发的最高档（原版逻辑不变）
+    FNVAL_VISION = 143312    
+
     _QUALITY_MAP = [
         ("BHDR", [127, 126]),
         ("B4K", [120]),
@@ -193,6 +192,7 @@ class Spider:
         self.s = self.http.session
         self.session = self.http.session
         self.sess = self.http.session
+        self._dm_cid = ""
 
     def init(self, extend=""):
         if isinstance(extend, dict):
@@ -468,6 +468,59 @@ class Spider:
             pass
         return {"list": self._dedupe(v), "page": page, "pagecount": page + 1 if len(v) >= 20 else page}
 
+    # ============ 哔哩官方弹幕（极简：壳代理中转） ============
+    def _dm_payload(self):
+        cid = str(getattr(self, "_dm_cid", "") or "").strip()
+        if not cid or cid == "0":
+            return ""
+        q = urllib.parse.urlencode({"do": "py", "n": "danmuBili", "cid": cid, "t": "30"})
+
+        return "http://127.0.0.1:9978/proxy?" + q
+
+    def _dm_cid_from_page(self, url):
+
+        try:
+            m = re.search(r"/ep(\d+)", url)
+            if m:
+                jo = self.http.get(API + "/pgc/view/web/season?ep_id=" + m.group(1), timeout=8).json()
+                eps = jo.get("result", {}).get("episodes", []) or []
+                for e in eps:
+                    if str(e.get("id", "")) == m.group(1):
+                        return str(e.get("cid", "") or "")
+                return str(eps[0].get("cid", "")) if eps else ""
+            m = re.search(r"(BV[0-9A-Za-z]+)", url)
+            if m:
+                jo = self.http.get(API + "/x/web-interface/view?bvid=" + m.group(1), timeout=8).json()
+                return str(jo.get("data", {}).get("cid", "") or "")
+            m = re.search(r"/av(\d+)", url)
+            if m:
+                jo = self.http.get(API + "/x/web-interface/view?aid=" + m.group(1), timeout=8).json()
+                return str(jo.get("data", {}).get("cid", "") or "")
+        except Exception:
+            pass
+        return ""
+
+    def _dm_fetch_xml(self, cid):
+
+        import zlib as _z
+        try:
+            r = self.http.get(API + "/x/v1/dm/list.so?oid=" + str(cid), timeout=15)
+            raw = getattr(r, "content", None)
+            if not isinstance(raw, (bytes, bytearray)):
+                raw = (getattr(r, "text", "") or "").encode("utf-8", "replace")
+        except Exception:
+            return b""
+        if not raw:
+            return b""
+        for wb in (_z.MAX_WBITS, -_z.MAX_WBITS):
+            try:
+                out = _z.decompress(bytes(raw), wb)
+                if out and b"<d p=" in out:
+                    return out
+            except Exception:
+                pass
+        return bytes(raw) if bytes(raw).lstrip()[:1] == b"<" else b""
+
     def playerContent(self, flag, ids, vipFlags=None):
         if isinstance(ids, (list, tuple)) and ids:
             raw = str(ids[0])
@@ -477,7 +530,8 @@ class Spider:
 
         if raw.startswith("http"):
             url = raw
-            danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(url, safe="")
+            self._dm_cid = self._dm_cid_from_page(url)
+            danmaku = self._dm_payload()
             return {"parse": 0, "url": url, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 1, "danmaku": danmaku}
 
         parts = raw.split("_")
@@ -489,11 +543,13 @@ class Spider:
         elif len(parts) == 2:
             eid, cid = parts[0], parts[1]
 
+        self._dm_cid = cid
+        danmaku = self._dm_payload()
         if not cid:
             return {"parse": 0, "url": raw, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 1, "danmaku": danmaku}
 
         try:
-            # 剧集(有 eid)优先走 pgc：ugc + 143312 会被服务端 -400 拒绝
+
             if eid and eid != "0":
                 api_url = "{}/pgc/player/web/playurl?cid={}&qn=127&fnver=0&fnval={}&fourk=1&ep_id={}".format(API, cid, self.FNVAL_VISION, eid)
             elif bvid and bvid != "0":
@@ -605,7 +661,6 @@ class Spider:
                             mpd_b64 = base64.b64encode(mpd.encode("utf-8")).decode("ascii")
                             data_url = "data:application/dash+xml;base64," + mpd_b64
                             if len(data_url) < 65536:
-                                danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                                 return {"parse": 0, "url": data_url, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
 
                         best_video = selected_videos[0]
@@ -621,18 +676,15 @@ class Spider:
                                     v_url = urlunparse(vp._replace(netloc=ap.netloc, path=vp.path))
                             except Exception:
                                 pass
-                            danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                             return {"parse": 0, "url": v_url + "#" + a_url, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
 
                 if flag == "高码率" and videos and audios:
-                    # 只取码率最高的一条视轨 + 码率最高的一条音轨，生成标准 MPD：
-                    # 视频、音轨各写一个 AdaptationSet，播放器会同时加载（v_url#a_url 拼接直链会被当成单路视频而丢音轨）。
+
                     try:
                         best_video = max(videos, key=lambda v: int(v.get("bandwidth", 0) or 0))
                     except Exception:
                         best_video = videos[0]
-                    # 视轨只取码率最高的一条；音轨全部保留（含杜比），按码率降序写进 MPD，
-                    # 让播放器音轨菜单列出多条可选。不做 Dolby 过滤、不降级。
+
                     audio_sorted = sorted(audios, key=lambda a: int(a.get("bandwidth", 0) or 0), reverse=True)
                     v_url = self._pick_url_for_mpd(best_video)
                     a_urls = [(a, self._pick_url_for_mpd(a, is_audio=True)) for a in audio_sorted]
@@ -673,7 +725,6 @@ class Spider:
                         mpd += '<AdaptationSet mimeType="audio/mp4" startWithSAP="1" subsegmentAlignment="true">' + a_reprs + '</AdaptationSet>'
                         mpd += '</Period></MPD>'
                         mpd_b64 = base64.b64encode(mpd.encode("utf-8")).decode("ascii")
-                        danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                         return {"parse": 0, "url": "data:application/dash+xml;base64," + mpd_b64, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
 
                 target_ids = self._QUALITY_FLAG_MAP.get(flag)
@@ -681,16 +732,13 @@ class Spider:
                     mpd = self._generate_mpd(result, target_ids=target_ids)
                     if mpd:
                         mpd_b64 = base64.b64encode(mpd.encode("utf-8")).decode("ascii")
-                        danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                         return {"parse": 0, "url": "data:application/dash+xml;base64," + mpd_b64, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
                     mpd_fb = self._generate_mpd(result, target_ids=None)
                     if mpd_fb:
                         mpd_b64 = base64.b64encode(mpd_fb.encode("utf-8")).decode("ascii")
-                        danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                         return {"parse": 0, "url": "data:application/dash+xml;base64," + mpd_b64, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
                     durl = result.get("durl", [])
                     if durl and durl[0].get("url"):
-                        danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                         return {"parse": 0, "url": durl[0]["url"], "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
 
                 elif flag == "解析":
@@ -701,7 +749,6 @@ class Spider:
                         url = "https://www.bilibili.com/video/av" + aid
                     elif bvid and bvid != "0":
                         url = "https://www.bilibili.com/video/" + bvid
-                    danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(url, safe="")
                     return {"parse": 0, "url": url, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 1, "danmaku": danmaku}
 
                 else:
@@ -709,11 +756,9 @@ class Spider:
                         mpd = self._generate_mpd(result, target_ids=None)
                         if mpd:
                             mpd_b64 = base64.b64encode(mpd.encode("utf-8")).decode("ascii")
-                            danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                             return {"parse": 0, "url": "data:application/dash+xml;base64," + mpd_b64, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
                     durl = result.get("durl", [])
                     if durl and durl[0].get("url"):
-                        danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(raw, safe="")
                         return {"parse": 0, "url": durl[0]["url"], "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 0, "danmaku": danmaku}
 
         except Exception:
@@ -726,7 +771,6 @@ class Spider:
             url = "https://www.bilibili.com/video/av" + aid
         elif bvid and bvid != "0":
             url = "https://www.bilibili.com/video/" + bvid
-        danmaku = "http://121.41.93.205/dm.php?url=" + urllib.parse.quote(url, safe="")
         return {"parse": 0, "url": url, "header": {"User-Agent": UA, "Referer": SITE + "/", "Cookie": self.cookie}, "jx": 1, "danmaku": danmaku}
 
     @staticmethod
@@ -774,7 +818,7 @@ class Spider:
     @staticmethod
     def _sort_video_tracks(videos):
         def _prio(v):
-            # H264/H265 优先，AV1 等其他编码沉底；同组内码率高者优先
+
             c = str(v.get("codecs", "")).lower()
             enc = 0 if ("avc" in c or "h264" in c or "hev" in c or "h265" in c or "hvc" in c) else 1
             try:
@@ -903,12 +947,22 @@ class Spider:
                 except Exception:
                     params = {"raw": str(param)}
 
+            if str(params.get("n", "")) == "danmuBili":
+                dcid = str(params.get("cid", "")) or str(getattr(self, "_dm_cid", "") or "")
+                xml = self._dm_fetch_xml(dcid) if dcid and dcid != "0" else b""
+                if xml:
+                    return [200, "application/xml; charset=utf-8", xml,
+                            {"Content-Type": "application/xml; charset=utf-8",
+                             "Access-Control-Allow-Origin": "*",
+                             "Cache-Control": "no-store"}]
+                return [404, "text/plain", b"danmaku empty", {}]
+
             if str(params.get("do", "")) in ("bili_mpd", "js"):
                 aid = str(params.get("aid", ""))
                 cid = str(params.get("cid", ""))
                 eid = str(params.get("eid", ""))
                 bvid = str(params.get("bvid", ""))
-                # 剧集(有 eid)优先走 pgc：ugc + 143312 会被服务端 -400 拒绝
+
                 if eid and eid != "0":
                     api_url = "{}/pgc/player/web/playurl?cid={}&qn=127&fnver=0&fnval={}&fourk=1&ep_id={}".format(API, cid, self.FNVAL_VISION, eid)
                 elif bvid and bvid != "0":

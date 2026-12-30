@@ -10,11 +10,12 @@ var LOCK_TIP = '';
 
 // 分组封面覆盖(键=分组名, 值=图片地址)
 var GROUP_PIC_OVERRIDE = {
-    '🇨🇳魔盒直播': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/魔盒.jpg',
-    '🇨🇳神马頻道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/至尊.jpg',
-    '🇨🇳IPV4频道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/咪咕.jpg',
-    '🇨🇳咪咕頻道': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/魔盒.jpg',
-    '🇨🇳音樂欣賞': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/音乐.jpg'
+    '🇨🇳魔盒直播': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib6/mohe.jpg',
+    '🇭🇰银河直播': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib6/yinhe.jpg',
+    '🇹🇼咪咕直播': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib6/migu.jpg',
+    '🇹🇼IPTV4直播':'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib6/IPTV.jpg',
+    '🇨🇳音樂合集': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib6/YY.jpg',
+    '🇭🇰传媒合集': 'https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib6/zzcm.jpg'
 };
 
 var CACHE = { ts: 0, groups: null };

@@ -1,29 +1,26 @@
 {
- "checked_at": "2026-12-28 06:55:51",
+ "checked_at": "2026-12-30 08:34:39",
  "sampled": 3,
- "healthy": 3,
- "verdict": "healthy",
+ "healthy": 0,
+ "verdict": "dead",
  "sites": {
-  "itv_01": {
-   "name": "优质",
-   "api": "https://api.yyzy-tv.vip/inc/apijson.php",
-   "ok": true,
-   "ms": 707,
-   "status": 200
+  "csp_xml_fox": {
+   "name": "❤fox",
+   "api": "https://api.foxzyapi.com/api.php/provide/vod/?ac=list",
+   "ok": false,
+   "reason": "URLError"
   },
-  "itv_04": {
-   "name": "量子 · 二号",
-   "api": "https://lzizy8.com/api.php/provide/vod/",
-   "ok": true,
-   "ms": 252,
-   "status": 200
+  "蓝光官采": {
+   "name": "❤猫咪",
+   "api": "http://zy.xiaomaomi.vip/api.php/provide/vod/?ac=list",
+   "ok": false,
+   "reason": "URLError"
   },
-  "itv_07": {
-   "name": "厂长 · 二号",
-   "api": "https://api.changzhang.tv/api.php/provide/vod/",
-   "ok": true,
-   "ms": 409,
-   "status": 200
+  "快看资源": {
+   "name": "❤快看",
+   "api": "https://kuaikan-api.com/api.php/provide/vod/?ac=list",
+   "ok": false,
+   "reason": "URLError"
   }
  }
 }

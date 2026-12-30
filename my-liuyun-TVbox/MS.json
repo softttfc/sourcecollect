@@ -1,6 +1,6 @@
 {
   /*-----------------------JAR包接口&壁纸接口(可替换)-----------------------*/
-    "spider": "./JAR/MS.jar;md5;B48AB3A839E147E5468B3794AA23E28F",
+    "spider": "https://gitee.com/lyun_1_0/TS/raw/main/JAR/MS.jar;md5;B48AB3A839E147E5468B3794AA23E28F",
   "wallpaper": "http://127.0.0.1:9978/proxy?do=wallpaper",
   "logo": "https://pic7.fukit.cn/autoupload/gE6Y0Af2tjXBCNig6CtNDI12_FRYNb81z6UPhMWD8iI/20251224/dJkT/1080X1080/logo.jpg/webp",
   "danmaku": "http://127.0.0.1:9978/proxy?do=danmaku&name={name}&episode={episode}",
@@ -14,11 +14,10 @@
     "indexs": 0
 },
 {
-    "key": "csp_Dszb",
+    "key": "js_mohezb",
     "name": "🎬┣电视┫直播",
     "type": 3,
-    "api": "./lib/glzb.js",
-    "indexs": 0
+    "api": "./lib/glzb.js"
 },
 {
     "key": "csp_热播",
@@ -168,7 +167,7 @@
     "key": "csp_南瓜视频",
     "name": "🎃┃南瓜┃APP",
     "type": 3,
-    "api": "csp_AppNanG",
+    "api": "./YS/NanGua.js",
     "ext": {
     "appId": "10003",
     "verCode": 58,
@@ -556,17 +555,14 @@
     "type": 1,
     "url": "http://zq0143yimmi.xian.zxtongshuo.cn/qq.php?url="
 }],
-	
-"flags":["youku","qq","QQ","iqiyi","qiyi","letv","sohu","pptv","PPTV","mgtv","wasu","bilibili","m1905","seven","m78","mtv","sjs","dbs","yds","HNB","JL4K"],
-	
 "lives": [
 {
     "name": "📺魔盒💓直播",
     "type":0,
-    "url":"https://cnb.cool/my-liuyun/TVbox/-/git/raw/main/lib/yyzb.php",
-    "epg": "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}",
-    "logo": "https://www.cttv.vip/ys/images/{name}.png"
-}],
-	
+    "url":"https://gh-proxy.com/raw.githubusercontent.com/LIUJEI/ZBTV/raw/refs/heads/main/live/live.txt",
+    "epg":"http://epg.52sw.top:668/?ch={name}&date={date}",
+    "logo":"https://gongdian.top/tv/taibiao/{name}.png"
+}],	
+"flags":["youku","qq","QQ","iqiyi","qiyi","letv","sohu","pptv","PPTV","mgtv","wasu","bilibili","m1905","seven","m78","mtv","sjs","dbs","yds","HNB","JL4K"],
 "ads": ["wan.51img1.com","iqiyi.hbuioo.com","vip.ffzyad.com"]}
 

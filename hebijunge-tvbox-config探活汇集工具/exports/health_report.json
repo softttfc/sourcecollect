@@ -1,151 +1,151 @@
 {
- "generated_at": "2026-12-27T23:37:01",
+ "generated_at": "2026-12-30T01:10:21",
  "is_baseline": false,
  "vod": {
-  "total": 6570,
+  "total": 6798,
   "summary": {
-   "healthy": 167,
-   "degraded": 1487,
-   "unknown": 4484,
+   "healthy": 169,
+   "degraded": 1488,
+   "unknown": 4709,
    "dead": 432
   },
   "new": [
    {
-    "key": "a极速资源",
-    "name": "🎀极速┃采集",
-    "health": "degraded"
-   },
-   {
-    "key": "api_guangsuapi_com",
-    "name": "光速资源站",
+    "key": "cms_tyyszycom",
+    "name": "影视 | 天涯",
     "health": "unknown"
    },
    {
-    "key": "api_ddapi_cc",
-    "name": "滴滴资源站",
+    "key": "itv04",
+    "name": "itv_04",
     "health": "unknown"
    },
    {
-    "key": "c037",
-    "name": "大众影视",
+    "key": "西瓜🍉",
+    "name": "西瓜🍉",
     "health": "unknown"
    },
    {
-    "key": "c062",
-    "name": "虎牙资源┃采集",
+    "key": "s_53c983e4f7",
+    "name": "🥑量子(17万)·165ms",
     "health": "unknown"
    },
    {
-    "key": "site018",
-    "name": "魔都动漫",
+    "key": "tim_mtzy",
+    "name": "⚡ 茅台秒播 [1412ms]",
     "health": "unknown"
    },
    {
-    "key": "api_niuniuzy_me",
-    "name": "牛牛资源",
+    "key": "site_1788302425440",
+    "name": "非凡",
     "health": "unknown"
    },
    {
-    "key": "cj_yayazy_net",
-    "name": "鸭鸭资源站",
+    "key": "非凡资源2",
+    "name": "非凡资源",
     "health": "unknown"
    },
    {
-    "key": "c036",
-    "name": "天涯影视┃采集",
+    "key": "cmsqlys",
+    "name": "cms_qlys",
     "health": "unknown"
    },
    {
-    "key": "api_vnzyz_com",
-    "name": "越南资源站",
+    "key": "cms_dbzytv",
+    "name": "豆瓣 | 采集",
     "health": "unknown"
    },
    {
-    "key": "cms_okzyw",
-    "name": "ok┃资源",
+    "key": "s_wsyzy",
+    "name": "🈚无损云(12.8万)·2150ms",
     "health": "unknown"
    },
    {
-    "key": "site013",
-    "name": "极速资源",
+    "key": "极风采集",
+    "name": "极风",
     "health": "unknown"
    },
    {
-    "key": "hongniuzy2_com",
-    "name": "红牛资源站",
+    "key": "shayang_4k",
+    "name": "傻样 4K",
     "health": "unknown"
    },
    {
-    "key": "site027",
-    "name": "jKun资源",
+    "key": "baling_4k",
+    "name": "八零 4K",
     "health": "unknown"
    },
    {
-    "key": "site012",
-    "name": "👑金鹰|点播",
+    "key": "duoduo_4k",
+    "name": "多多 4K",
+    "health": "unknown"
+   },
+   {
+    "key": "huajuan_4k",
+    "name": "花卷 4K",
     "health": "unknown"
    }
   ],
   "gone": [
    {
-    "key": "duboku",
-    "name": "[影视]独播库"
+    "key": "biliys",
+    "name": "[380ms|王二小] 🅱哔哩┃影视🅱"
    },
    {
-    "key": "py_4k_1a9cfd9e",
-    "name": "[影视]移动4k网盘"
+    "key": "ZhiWo",
+    "name": "🌙┆知我┆4K"
    },
    {
-    "key": "py_src_6c115390",
-    "name": "[影视]央视节目"
+    "key": "KaiFan",
+    "name": "🍚┆开饭┆4K"
    },
    {
-    "key": "py_src_8f8816f0",
-    "name": "[网盘]多多免登录夸克"
+    "key": "KanJu",
+    "name": "🎬┆流映┆4K"
    },
    {
-    "key": "py_src_82e88824",
-    "name": "[网盘]木偶免登录夸克"
+    "key": "mandian",
+    "name": "🐢┆慢点┆4K"
    },
    {
-    "key": "py_src_a887c5f3",
-    "name": "[网盘]欧歌免登录夸克"
+    "key": "TangPing",
+    "name": "🛋️┆躺平┆4K"
    },
    {
-    "key": "py_src_175b1ad5",
-    "name": "[网盘]玩偶免登录夸克"
+    "key": "LaiChuang",
+    "name": "🛏️┆赖床┆4K"
    },
    {
-    "key": "py_src_68a9ef26",
-    "name": "[网盘]花卷免登录夸克"
+    "key": "xiaozuo",
+    "name": "🍃┆等风┆4K"
    },
    {
-    "key": "py_src_4468fadd",
-    "name": "[网盘]虎斑免登录夸克"
+    "key": "tvb_yunbo",
+    "name": "🌐云播┃1080P"
    },
    {
-    "key": "py_src_93082c86",
-    "name": "[短剧]番茄酱"
+    "key": "JuXiaFan",
+    "name": "🍚下饭┃1080P"
    },
    {
-    "key": "py_src_0b0fea59",
-    "name": "[短剧]黑桃短剧"
+    "key": "dyx",
+    "name": "🦸影侠┃1080P"
    },
    {
-    "key": "py_37_bad6988b",
-    "name": "[影视]37电影网"
+    "key": "YouTube",
+    "name": "[影视]YouTube"
    },
    {
-    "key": "py_52vod_8c91fc22",
-    "name": "[影视]52vod"
+    "key": "cms_非凡资源",
+    "name": "非凡资源"
    },
    {
-    "key": "py_555_a947ad7a",
-    "name": "[影视]555影视"
+    "key": "兔小贝_2",
+    "name": "儿童兔小贝"
    },
    {
-    "key": "py_55_0f2fe8e2",
-    "name": "[影视]55影院"
+    "key": "裤佬哔哩直播",
+    "name": "👖裤佬丨哔哩丨直播"
    }
   ],
   "down": [
@@ -333,128 +333,53 @@
    }
   ],
   "counts": {
-   "new": 223,
-   "gone": 155,
+   "new": 97,
+   "gone": 94,
    "down": 67,
    "recovered": 21
   }
  },
  "live": {
-  "total": 1562,
+  "total": 1586,
   "summary": {
-   "degraded": 602,
-   "healthy": 426,
-   "unknown": 481,
-   "dead": 53
+   "degraded": 592,
+   "healthy": 467,
+   "unknown": 482,
+   "dead": 45
   },
   "counts": {
-   "new": 37,
+   "new": 5,
    "gone": 0,
-   "down": 4,
-   "recovered": 1
+   "down": 0,
+   "recovered": 0
   },
   "new": [
    {
-    "key": "https://a.nxog.top/m/tv/没了?ou=4cc",
-    "name": "tv",
-    "health": "unknown"
+    "key": "https://gh-proxy.com/https://raw.githubusercontent.com/niubihu1/tvbox/main/live.txt",
+    "name": "🐯牛虎 ┃ 官方综合",
+    "health": "degraded"
    },
    {
-    "key": "./live/ziyong.txt",
-    "name": "自用",
-    "health": "unknown"
+    "key": "http://64.112.42.49:6688/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
+    "name": "线路⑤",
+    "health": "degraded"
    },
    {
-    "key": "./live/十八万.txt",
-    "name": "18万MTV",
-    "health": "unknown"
+    "key": "https://cdn.jsdmirror.com/gh/huxuanlv-sketch/tvbox-config@c0c78965a049463d89b39ea8a2a0826157fb8e29/live.m3u8",
+    "name": "精选直播",
+    "health": "healthy"
    },
    {
-    "key": "http://xn--oev29b.top/files/tv.txt",
-    "name": "直播一线",
-    "health": "dead"
+    "key": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_all.m3u8",
+    "name": "best-fan 全部",
+    "health": "healthy"
    },
    {
-    "key": "http://47.120.41.246:8899/zb.txt",
-    "name": "直播二线（在线更新）",
-    "health": "dead"
-   },
-   {
-    "key": "./lib/IPTV.txt",
-    "name": "各大游戏平台直播",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-01.example.invalid/channels.m3u",
-    "name": "示例直播源 01",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-02.example.invalid/channels.m3u",
-    "name": "示例直播源 02",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-03.example.invalid/channels.m3u",
-    "name": "示例直播源 03",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-04.example.invalid/channels.m3u",
-    "name": "示例直播源 04",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-05.example.invalid/channels.m3u",
-    "name": "示例直播源 05",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-06.example.invalid/channels.m3u",
-    "name": "示例直播源 06",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-07.example.invalid/channels.m3u",
-    "name": "示例直播源 07",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-08.example.invalid/channels.m3u",
-    "name": "示例直播源 08",
-    "health": "unknown"
-   },
-   {
-    "key": "https://live-09.example.invalid/channels.m3u",
-    "name": "示例直播源 09",
-    "health": "unknown"
+    "key": "https://v6.gh-proxy.org/https://raw.githubusercontent.com/akiralereal/iptv/main/IPTV.m3u",
+    "name": "akiralereal 自托管",
+    "health": "healthy"
    }
   ],
-  "down": [
-   {
-    "key": "https://douyin.445569.xyz/live.m3u",
-    "name": "☁云霄抖音直播",
-    "from": "healthy",
-    "to": "dead"
-   },
-   {
-    "key": "https://kuaishou.445569.xyz/list.m3u",
-    "name": "☁云霄快手直播",
-    "from": "healthy",
-    "to": "dead"
-   },
-   {
-    "key": "https://tiktok.445569.xyz/live.m3u",
-    "name": "☁云霄tiktok直播",
-    "from": "healthy",
-    "to": "dead"
-   },
-   {
-    "key": "https://stymei1.pages.dev/live.m3u",
-    "name": "👖裤佬GTA游戏直播",
-    "from": "healthy",
-    "to": "dead"
-   }
-  ]
+  "down": []
  }
 }

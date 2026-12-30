@@ -920,6 +920,8 @@ def classify_site(s, overrides: dict = None) -> str:
     if overrides and key and key in overrides:
         return overrides[key]
     api = s.get("api") or ""
+    if overrides and api and api in overrides:
+        return overrides[api]
     ext = s.get("ext")
     ext_str = ""
     if isinstance(ext, str):
@@ -981,6 +983,10 @@ def classify_site(s, overrides: dict = None, origin_votes: dict = None) -> str:
     # 3.4-2：仅内容分类(short/adult/vod)短路；接口类型(cms/pan/csp)留给 store_kind_of，不在此短路
     if overrides and key_raw and key_raw in overrides and overrides[key_raw] in CONTENT_CATEGORIES:
         return overrides[key_raw]
+    # 合并去重会把 key 改写成 merged_<hash>，使按 key 的覆盖表失效；api 稳定，作为第二匹配键。
+    api_raw = s.get("api") or ""
+    if overrides and api_raw and api_raw in overrides and overrides[api_raw] in CONTENT_CATEGORIES:
+        return overrides[api_raw]
 
     # 2. 已知误报白名单
     if key in ADULT_FALSE_POSITIVE_KEYS:
@@ -1027,6 +1033,9 @@ def classify_site_strong_only(s, overrides: dict = None) -> str:
     key = (s.get("key") or "").lower()
     if overrides and key and key in overrides:
         return overrides[key]
+    api_raw = s.get("api") or ""
+    if overrides and api_raw and api_raw in overrides:
+        return overrides[api_raw]
     if key in ADULT_FALSE_POSITIVE_KEYS:
         return "vod"
     name_lower = (s.get("name") or "").lower()
@@ -4077,6 +4086,11 @@ def build_live_outputs(entries) -> dict:
                                               if ms is not None and spd.get(u, 0.0) < LIVE_MIN_SPEED)
                                           if lat else 0),
                       "fallback_urls": (sum(1 for _n, _u, ms in ranked if ms is None) if lat else 0)}
+        if not ranked:
+            continue
+        # 出口二次红线：与 adult_leak_check 同源词表（live_aggregate.adult_rule_of），
+        # 防止上游/回写链路带进门禁 hit（2026-12-28/29 松視1臺两次 exit 2 的直接原因）。
+        ranked = [(name, url, ms) for name, url, ms in ranked if not _la.adult_rule_of(name)]
         if not ranked:
             continue
         path = os.path.join(LIVES_DIR, f"live_{key}.txt")
