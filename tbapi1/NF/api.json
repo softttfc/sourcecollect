@@ -518,10 +518,10 @@
       "jar": "https://nos.netease.com/vcloud-statistic/nrtc/20d9be9e-6e7e-4810-b28a-5be787f56862.png"
     },
     {
-      "name": "🐱新帆动漫",
-      "key": "DMxifan",
+      "name": "🐱次元动漫",
+      "key": "DMcyc",
       "type": 3,
-      "api": "csp_DMxifanAmns",
+      "api": "csp_DMcycAmns",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
