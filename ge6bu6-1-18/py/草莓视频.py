@@ -6,6 +6,7 @@ API: https://mapi.aecjmx.com
 播放: 密文 m3u8 → playerContent 包 getProxyUrl → localProxy AES-ECB 解密改写
 """
 
+import os
 import re
 import ssl
 import json
@@ -202,6 +203,7 @@ class Spider(_Base):
         self._m3u8 = "https://idx.jzxfay.com"
         self._ts = "https://segs.jzxfay.com"
         self._pic = "https://mmt.maimaitom.com"
+        self._proxy_base_url = None
         self._ok = False
 
     def getName(self):
@@ -211,7 +213,54 @@ class Spider(_Base):
         return ""
 
     def getProxyUrl(self):
-        return "http://127.0.0.1:9978/proxy?do=py"
+        return self._proxy_root() + "?do=py"
+
+    def _proxy_root(self):
+        """自动识别本机壳子实际监听的代理端口。
+
+        FongMi 系壳子（OK影视/影视仓等）的本地代理从 9978 起占用，
+        如果机器上还装了别的同类 App，端口会顺延（9979/9980…）。
+        写死 9978 会打到别的 App 的代理上，播放立刻 404。
+        这里按 /proc/net/tcp{,6} 中「本进程 uid 正在监听」的端口来判断。
+        """
+        if self._proxy_base_url:
+            return self._proxy_base_url
+        port = None
+        uid = None
+        try:
+            uid = os.getuid()
+        except Exception:
+            try:
+                with open("/proc/self/status", "r") as fp:
+                    for ln in fp:
+                        if ln.startswith("Uid:"):
+                            uid = int(ln.split()[1])
+                            break
+            except Exception:
+                uid = None
+        found = []
+        for path in ("/proc/net/tcp", "/proc/net/tcp6"):
+            try:
+                with open(path, "r") as fp:
+                    lines = fp.read().splitlines()[1:]
+            except Exception:
+                continue
+            for ln in lines:
+                p = ln.split()
+                if len(p) < 8 or p[3] != "0A":  # 0A = LISTEN
+                    continue
+                try:
+                    port_hex = p[1].split(":")[1]
+                    listen_port = int(port_hex, 16)
+                    owner = int(p[7])
+                except Exception:
+                    continue
+                if 9977 <= listen_port <= 10020 and (uid is None or owner == uid):
+                    found.append(listen_port)
+        if found:
+            port = sorted(found)[0]
+        self._proxy_base_url = "http://127.0.0.1:%d/proxy/x.m3u8" % (port or 9978)
+        return self._proxy_base_url
 
     def isVideoFormat(self, url):
         if not url:
@@ -500,14 +549,14 @@ class Spider(_Base):
         }
 
     def playerContent(self, flag, id, vipFlags=None):
-        """蜂蜜标准：id=密文 m3u8 → 包本地代理。"""
+        """蜂蜜标准：id=密文 m3u8 → 包本地代理（末尾带 .m3u8，播放器才会按 HLS 解析）。"""
         if not id:
             return {"parse": 0, "url": "", "header": {}}
         url = str(id).strip()
-        if "proxy?do=py" in url or "127.0.0.1:9978" in url:
+        if "proxy?do=py" in url or "/proxy?do=py" in url:
             play = url
         else:
-            play = "%s&url=%s" % (self.getProxyUrl(), urllib.parse.quote(url, safe=""))
+            play = "%s?do=py&url=%s" % (self._proxy_root(), urllib.parse.quote(url, safe=""))
         return {
             "parse": 0,
             "jx": 0,
